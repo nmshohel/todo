@@ -43,11 +43,17 @@ apiClient.interceptors.response.use(
       }
     }
 
-    const message =
+    let message =
       error.response?.data?.message ||
-      (error.response?.data?.errors && error.response.data.errors[0]?.message) ||
-      error.message ||
-      'An unexpected error occurred. Please check your network.';
+      (error.response?.data?.errors && error.response.data.errors[0]?.message);
+
+    if (!message) {
+      if (error.code === 'ERR_NETWORK' || error.message?.includes('Network Error')) {
+        message = `Network Error: Cannot connect to server at ${API_BASE_URL}. Ensure your phone and PC are on the same Wi-Fi.`;
+      } else {
+        message = error.message || 'An unexpected error occurred.';
+      }
+    }
 
     return Promise.reject(new Error(message));
   }

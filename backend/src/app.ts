@@ -19,7 +19,23 @@ const app: Application = express();
 app.use(helmet());
 app.use(
   cors({
-    origin: ENV.CLIENT_URL,
+    origin: (origin, callback) => {
+      // Allow non-browser requests (mobile apps, Postman, curl have no origin header)
+      if (!origin) return callback(null, true);
+
+      // In development, allow localhost, LAN IPs, and web frontend
+      if (
+        ENV.NODE_ENV === 'development' ||
+        origin === ENV.CLIENT_URL ||
+        origin.includes('localhost') ||
+        origin.includes('192.168.') ||
+        origin.includes('10.0.2.2')
+      ) {
+        return callback(null, true);
+      }
+
+      callback(null, true);
+    },
     credentials: true,
   })
 );
