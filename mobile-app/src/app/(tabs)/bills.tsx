@@ -1,0 +1,932 @@
+import React, { useState, useEffect, useCallback } from 'react';
+import {
+  View,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  FlatList,
+  Modal,
+  ActivityIndicator,
+  Alert,
+  StyleSheet,
+  RefreshControl,
+  ScrollView,
+} from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { useRouter } from 'expo-router';
+import {
+  Plus,
+  Search,
+  Building2,
+  Briefcase,
+  Edit2,
+  Trash2,
+  CheckCircle2,
+  Clock,
+  Send,
+  FileText,
+  Filter,
+  X,
+  Receipt,
+} from 'lucide-react-native';
+import { billService } from '@/services/bill.service';
+import { officeService } from '@/services/office.service';
+import { organizationService } from '@/services/organization.service';
+import { Bill, BillStatus, Office, Organization } from '@/types';
+import { formatBDT, formatDate } from '@/utils/currency';
+
+export default function BillsScreen() {
+  const router = useRouter();
+
+  const [bills, setBills] = useState<Bill[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+
+  // Filters
+  const [search, setSearch] = useState('');
+  const [statusFilter, setStatusFilter] = useState<string>('ALL');
+  const [officeFilter, setOfficeFilter] = useState<string>('ALL');
+  const [orgFilter, setOrgFilter] = useState<string>('ALL');
+
+  // Filter options
+  const [offices, setOffices] = useState<Office[]>([]);
+  const [organizations, setOrganizations] = useState<Organization[]>([]);
+  const [filterModalVisible, setFilterModalVisible] = useState(false);
+
+  // Quick Status Modal
+  const [selectedBillForStatus, setSelectedBillForStatus] =
+    useState<Bill | null>(null);
+  const [statusModalVisible, setStatusModalVisible] = useState(false);
+  const [updatingStatus, setUpdatingStatus] = useState(false);
+
+  useEffect(() => {
+    async function loadOptions() {
+      try {
+        const [officesData, orgsData] = await Promise.all([
+          officeService.getOffices(),
+          organizationService.getOrganizations(),
+        ]);
+        setOffices(officesData);
+        setOrganizations(orgsData);
+      } catch {
+        // Silently handled for options
+      }
+    }
+    loadOptions();
+  }, []);
+
+  const fetchBills = useCallback(async () => {
+    try {
+      const params: any = {};
+      if (statusFilter !== 'ALL') params.status = statusFilter;
+      if (officeFilter !== 'ALL') params.office = officeFilter;
+      if (orgFilter !== 'ALL') params.organization = orgFilter;
+      if (search.trim()) params.search = search.trim();
+
+      const data = await billService.getBills(params);
+      setBills(data.bills);
+    } catch (err: unknown) {
+      console.error('Failed to load bills', err);
+    } finally {
+      setLoading(false);
+      setRefreshing(false);
+    }
+  }, [statusFilter, officeFilter, orgFilter, search]);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      fetchBills();
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [fetchBills]);
+
+  const onRefresh = () => {
+    setRefreshing(true);
+    fetchBills();
+  };
+
+  const handleQuickStatusChange = async (newStatus: BillStatus) => {
+    if (!selectedBillForStatus) return;
+    setUpdatingStatus(true);
+    try {
+      const updated = await billService.updateBillStatus(
+        selectedBillForStatus._id,
+        newStatus
+      );
+      setBills((prev) =>
+        prev.map((b) => (b._id === updated._id ? updated : b))
+      );
+      setStatusModalVisible(false);
+      setSelectedBillForStatus(null);
+    } catch (err: unknown) {
+      const msg =
+        err instanceof Error ? err.message : 'Failed to update status';
+      Alert.alert('Error', msg);
+    } finally {
+      setUpdatingStatus(false);
+    }
+  };
+
+  const handleDelete = (id: string) => {
+    Alert.alert(
+      'Delete Bill',
+      'Are you sure you want to permanently delete this bill? This action cannot be undone.',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Delete',
+          style: 'destructive',
+          onPress: async () => {
+            try {
+              await billService.deleteBill(id);
+              setBills((prev) => prev.filter((b) => b._id !== id));
+            } catch {
+              Alert.alert('Error', 'Failed to delete bill');
+            }
+          },
+        },
+      ]
+    );
+  };
+
+  const getStatusBadge = (status: BillStatus) => {
+    switch (status) {
+      case 'Bill Paid':
+        return (
+          <View style={[styles.statusBadge, { backgroundColor: '#dcfce7' }]}>
+            <CheckCircle2 size={12} color="#15803d" />
+            <Text style={[styles.statusBadgeText, { color: '#15803d' }]}>
+              Bill Paid
+            </Text>
+          </View>
+        );
+      case 'Bill Submit To Accounts':
+        return (
+          <View style={[styles.statusBadge, { backgroundColor: '#dbeafe' }]}>
+            <Send size={12} color="#1d4ed8" />
+            <Text style={[styles.statusBadgeText, { color: '#1d4ed8' }]}>
+              Submitted
+            </Text>
+          </View>
+        );
+      case 'Note Initiate':
+        return (
+          <View style={[styles.statusBadge, { backgroundColor: '#fef3c7' }]}>
+            <Clock size={12} color="#b45309" />
+            <Text style={[styles.statusBadgeText, { color: '#b45309' }]}>
+              Note Initiate
+            </Text>
+          </View>
+        );
+      case 'Note Not Given':
+      default:
+        return (
+          <View style={[styles.statusBadge, { backgroundColor: '#f1f5f9' }]}>
+            <FileText size={12} color="#475569" />
+            <Text style={[styles.statusBadgeText, { color: '#475569' }]}>
+              Note Not Given
+            </Text>
+          </View>
+        );
+    }
+  };
+
+  const activeFilterCount =
+    (statusFilter !== 'ALL' ? 1 : 0) +
+    (officeFilter !== 'ALL' ? 1 : 0) +
+    (orgFilter !== 'ALL' ? 1 : 0);
+
+  return (
+    <SafeAreaView style={styles.safeArea}>
+      {/* Header */}
+      <View style={styles.header}>
+        <View>
+          <Text style={styles.title}>Bills & Expenses</Text>
+          <Text style={styles.subtitle}>Track workflow accounts and claims</Text>
+        </View>
+        <TouchableOpacity
+          style={styles.newButton}
+          onPress={() => router.push('/bills/create')}
+          activeOpacity={0.8}
+        >
+          <Plus size={16} color="#ffffff" />
+          <Text style={styles.newButtonText}>New</Text>
+        </TouchableOpacity>
+      </View>
+
+      {/* Search & Filter Bar */}
+      <View style={styles.searchRow}>
+        <View style={styles.searchBox}>
+          <Search size={16} color="#94a3b8" style={styles.searchIcon} />
+          <TextInput
+            style={styles.searchInput}
+            placeholder="Search by associate or desc..."
+            placeholderTextColor="#94a3b8"
+            value={search}
+            onChangeText={setSearch}
+          />
+          {search.length > 0 && (
+            <TouchableOpacity onPress={() => setSearch('')}>
+              <X size={16} color="#94a3b8" />
+            </TouchableOpacity>
+          )}
+        </View>
+
+        <TouchableOpacity
+          style={[
+            styles.filterTrigger,
+            activeFilterCount > 0 && styles.filterTriggerActive,
+          ]}
+          onPress={() => setFilterModalVisible(true)}
+        >
+          <Filter
+            size={16}
+            color={activeFilterCount > 0 ? '#ffffff' : '#64748b'}
+          />
+          {activeFilterCount > 0 && (
+            <View style={styles.filterDot}>
+              <Text style={styles.filterDotText}>{activeFilterCount}</Text>
+            </View>
+          )}
+        </TouchableOpacity>
+      </View>
+
+      {/* Bill List */}
+      {loading && !refreshing ? (
+        <View style={styles.centerBox}>
+          <ActivityIndicator size="large" color="#2563eb" />
+        </View>
+      ) : (
+        <FlatList
+          data={bills}
+          keyExtractor={(item) => item._id}
+          contentContainerStyle={styles.listContent}
+          refreshControl={
+            <RefreshControl
+              refreshing={refreshing}
+              onRefresh={onRefresh}
+              colors={['#2563eb']}
+            />
+          }
+          ListEmptyComponent={
+            <View style={styles.emptyBox}>
+              <Receipt size={36} color="#cbd5e1" />
+              <Text style={styles.emptyTitle}>No bills found</Text>
+              <Text style={styles.emptySubtitle}>
+                {search || activeFilterCount > 0
+                  ? 'Try adjusting your search query or filters'
+                  : 'Tap "+ New" above to record your first bill'}
+              </Text>
+            </View>
+          }
+          renderItem={({ item }) => (
+            <View style={styles.billCard}>
+              {/* Top Row: Date & Status */}
+              <View style={styles.cardTopRow}>
+                <Text style={styles.billDate}>{formatDate(item.date)}</Text>
+                <TouchableOpacity
+                  onPress={() => {
+                    setSelectedBillForStatus(item);
+                    setStatusModalVisible(true);
+                  }}
+                  activeOpacity={0.7}
+                >
+                  {getStatusBadge(item.status)}
+                </TouchableOpacity>
+              </View>
+
+              {/* Second Row: Associate Name & BDT Amount */}
+              <View style={styles.cardMainRow}>
+                <Text style={styles.userNameText}>{item.userName}</Text>
+                <Text style={styles.amountText}>
+                  {formatBDT(item.amountPaisa)}
+                </Text>
+              </View>
+
+              {/* Badges Row: Office & Org */}
+              <View style={styles.chipsRow}>
+                <View style={styles.chip}>
+                  <Building2 size={13} color="#64748b" />
+                  <Text style={styles.chipText} numberOfLines={1}>
+                    {item.office?.name || 'Office'}
+                  </Text>
+                </View>
+                <View style={styles.chip}>
+                  <Briefcase size={13} color="#64748b" />
+                  <Text style={styles.chipText} numberOfLines={1}>
+                    {item.organization?.name || 'Organization'}
+                  </Text>
+                </View>
+              </View>
+
+              {/* Description */}
+              {item.description ? (
+                <Text style={styles.descriptionText} numberOfLines={2}>
+                  {item.description}
+                </Text>
+              ) : null}
+
+              {/* Actions Footer */}
+              <View style={styles.cardFooter}>
+                <TouchableOpacity
+                  style={styles.actionButton}
+                  onPress={() => router.push(`/bills/${item._id}`)}
+                >
+                  <Edit2 size={14} color="#2563eb" />
+                  <Text style={styles.actionButtonText}>Edit</Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  style={[styles.actionButton, styles.deleteButton]}
+                  onPress={() => handleDelete(item._id)}
+                >
+                  <Trash2 size={14} color="#e11d48" />
+                  <Text style={[styles.actionButtonText, { color: '#e11d48' }]}>
+                    Delete
+                  </Text>
+                </TouchableOpacity>
+              </View>
+            </View>
+          )}
+        />
+      )}
+
+      {/* Quick Status Selection Modal */}
+      <Modal
+        visible={statusModalVisible}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setStatusModalVisible(false)}
+      >
+        <TouchableOpacity
+          style={styles.modalBackdrop}
+          activeOpacity={1}
+          onPress={() => setStatusModalVisible(false)}
+        >
+          <View style={styles.statusDialog}>
+            <Text style={styles.statusDialogTitle}>Update Bill Status</Text>
+            <Text style={styles.statusDialogDesc}>
+              Select the current workflow stage for this bill:
+            </Text>
+
+            {(
+              [
+                'Note Not Given',
+                'Note Initiate',
+                'Bill Submit To Accounts',
+                'Bill Paid',
+              ] as BillStatus[]
+            ).map((st) => (
+              <TouchableOpacity
+                key={st}
+                style={[
+                  styles.statusOptionRow,
+                  selectedBillForStatus?.status === st &&
+                    styles.statusOptionSelected,
+                ]}
+                onPress={() => handleQuickStatusChange(st)}
+                disabled={updatingStatus}
+              >
+                <Text
+                  style={[
+                    styles.statusOptionText,
+                    selectedBillForStatus?.status === st &&
+                      styles.statusOptionTextSelected,
+                  ]}
+                >
+                  {st}
+                </Text>
+                {selectedBillForStatus?.status === st && (
+                  <CheckCircle2 size={16} color="#2563eb" />
+                )}
+              </TouchableOpacity>
+            ))}
+
+            {updatingStatus && (
+              <ActivityIndicator
+                size="small"
+                color="#2563eb"
+                style={{ marginTop: 8 }}
+              />
+            )}
+          </View>
+        </TouchableOpacity>
+      </Modal>
+
+      {/* Filter Bottom Sheet Modal */}
+      <Modal
+        visible={filterModalVisible}
+        transparent
+        animationType="slide"
+        onRequestClose={() => setFilterModalVisible(false)}
+      >
+        <View style={styles.modalBackdrop}>
+          <View style={styles.filterSheet}>
+            <View style={styles.filterSheetHeader}>
+              <Text style={styles.filterSheetTitle}>Filter Bills</Text>
+              <TouchableOpacity onPress={() => setFilterModalVisible(false)}>
+                <X size={20} color="#64748b" />
+              </TouchableOpacity>
+            </View>
+
+            <ScrollView contentContainerStyle={styles.filterSheetBody}>
+              {/* Status Filter */}
+              <Text style={styles.filterLabel}>Workflow Status</Text>
+              <View style={styles.filterOptionWrap}>
+                {[
+                  'ALL',
+                  'Note Not Given',
+                  'Note Initiate',
+                  'Bill Submit To Accounts',
+                  'Bill Paid',
+                ].map((st) => (
+                  <TouchableOpacity
+                    key={st}
+                    style={[
+                      styles.filterSelectChip,
+                      statusFilter === st && styles.filterSelectChipActive,
+                    ]}
+                    onPress={() => setStatusFilter(st)}
+                  >
+                    <Text
+                      style={[
+                        styles.filterSelectChipText,
+                        statusFilter === st &&
+                          styles.filterSelectChipTextActive,
+                      ]}
+                    >
+                      {st === 'ALL' ? 'All Statuses' : st}
+                    </Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
+
+              {/* Office Filter */}
+              <Text style={styles.filterLabel}>Office</Text>
+              <View style={styles.filterOptionWrap}>
+                <TouchableOpacity
+                  style={[
+                    styles.filterSelectChip,
+                    officeFilter === 'ALL' && styles.filterSelectChipActive,
+                  ]}
+                  onPress={() => setOfficeFilter('ALL')}
+                >
+                  <Text
+                    style={[
+                      styles.filterSelectChipText,
+                      officeFilter === 'ALL' &&
+                        styles.filterSelectChipTextActive,
+                    ]}
+                  >
+                    All Offices
+                  </Text>
+                </TouchableOpacity>
+                {offices.map((o) => (
+                  <TouchableOpacity
+                    key={o._id}
+                    style={[
+                      styles.filterSelectChip,
+                      officeFilter === o._id && styles.filterSelectChipActive,
+                    ]}
+                    onPress={() => setOfficeFilter(o._id)}
+                  >
+                    <Text
+                      style={[
+                        styles.filterSelectChipText,
+                        officeFilter === o._id &&
+                          styles.filterSelectChipTextActive,
+                      ]}
+                    >
+                      {o.name}
+                    </Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
+
+              {/* Organization Filter */}
+              <Text style={styles.filterLabel}>Organization / Vendor</Text>
+              <View style={styles.filterOptionWrap}>
+                <TouchableOpacity
+                  style={[
+                    styles.filterSelectChip,
+                    orgFilter === 'ALL' && styles.filterSelectChipActive,
+                  ]}
+                  onPress={() => setOrgFilter('ALL')}
+                >
+                  <Text
+                    style={[
+                      styles.filterSelectChipText,
+                      orgFilter === 'ALL' && styles.filterSelectChipTextActive,
+                    ]}
+                  >
+                    All Organizations
+                  </Text>
+                </TouchableOpacity>
+                {organizations.map((org) => (
+                  <TouchableOpacity
+                    key={org._id}
+                    style={[
+                      styles.filterSelectChip,
+                      orgFilter === org._id && styles.filterSelectChipActive,
+                    ]}
+                    onPress={() => setOrgFilter(org._id)}
+                  >
+                    <Text
+                      style={[
+                        styles.filterSelectChipText,
+                        orgFilter === org._id &&
+                          styles.filterSelectChipTextActive,
+                      ]}
+                    >
+                      {org.name}
+                    </Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
+            </ScrollView>
+
+            <View style={styles.filterFooter}>
+              <TouchableOpacity
+                style={styles.resetFilterButton}
+                onPress={() => {
+                  setStatusFilter('ALL');
+                  setOfficeFilter('ALL');
+                  setOrgFilter('ALL');
+                }}
+              >
+                <Text style={styles.resetFilterText}>Reset All</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={styles.applyFilterButton}
+                onPress={() => setFilterModalVisible(false)}
+              >
+                <Text style={styles.applyFilterText}>Apply Filters</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  safeArea: {
+    flex: 1,
+    backgroundColor: '#f8fafc',
+  },
+  header: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingHorizontal: 16,
+    paddingTop: 8,
+    marginBottom: 12,
+  },
+  title: {
+    fontSize: 20,
+    fontWeight: 'bold',
+    color: '#0f172a',
+  },
+  subtitle: {
+    fontSize: 12,
+    color: '#64748b',
+  },
+  newButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    backgroundColor: '#2563eb',
+    paddingVertical: 7,
+    paddingHorizontal: 12,
+    borderRadius: 8,
+  },
+  newButtonText: {
+    color: '#ffffff',
+    fontSize: 13,
+    fontWeight: '600',
+  },
+  searchRow: {
+    flexDirection: 'row',
+    paddingHorizontal: 16,
+    gap: 8,
+    marginBottom: 12,
+  },
+  searchBox: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#ffffff',
+    paddingHorizontal: 12,
+    height: 42,
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: '#e2e8f0',
+  },
+  searchIcon: {
+    marginRight: 8,
+  },
+  searchInput: {
+    flex: 1,
+    fontSize: 14,
+    color: '#0f172a',
+  },
+  filterTrigger: {
+    width: 42,
+    height: 42,
+    borderRadius: 10,
+    backgroundColor: '#ffffff',
+    borderWidth: 1,
+    borderColor: '#e2e8f0',
+    alignItems: 'center',
+    justifyContent: 'center',
+    position: 'relative',
+  },
+  filterTriggerActive: {
+    backgroundColor: '#2563eb',
+    borderColor: '#2563eb',
+  },
+  filterDot: {
+    position: 'absolute',
+    top: -4,
+    right: -4,
+    backgroundColor: '#ef4444',
+    borderRadius: 9,
+    width: 18,
+    height: 18,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  filterDotText: {
+    color: '#ffffff',
+    fontSize: 10,
+    fontWeight: 'bold',
+  },
+  listContent: {
+    paddingHorizontal: 16,
+    paddingBottom: 24,
+    gap: 12,
+  },
+  centerBox: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  emptyBox: {
+    padding: 40,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+  },
+  emptyTitle: {
+    fontSize: 15,
+    fontWeight: '600',
+    color: '#334155',
+  },
+  emptySubtitle: {
+    fontSize: 12,
+    color: '#94a3b8',
+    textAlign: 'center',
+  },
+  billCard: {
+    backgroundColor: '#ffffff',
+    borderRadius: 14,
+    padding: 14,
+    borderWidth: 1,
+    borderColor: '#e2e8f0',
+    shadowColor: '#000000',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.03,
+    shadowRadius: 3,
+    elevation: 1,
+    gap: 8,
+  },
+  cardTopRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  billDate: {
+    fontSize: 12,
+    color: '#64748b',
+    fontWeight: '500',
+  },
+  statusBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 6,
+  },
+  statusBadgeText: {
+    fontSize: 11,
+    fontWeight: '600',
+  },
+  cardMainRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'baseline',
+  },
+  userNameText: {
+    fontSize: 15,
+    fontWeight: 'bold',
+    color: '#0f172a',
+    flex: 1,
+    marginRight: 8,
+  },
+  amountText: {
+    fontSize: 16,
+    fontWeight: 'bold',
+    color: '#0f172a',
+  },
+  chipsRow: {
+    flexDirection: 'row',
+    gap: 8,
+    flexWrap: 'wrap',
+  },
+  chip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    backgroundColor: '#f1f5f9',
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 6,
+    maxWidth: '48%',
+  },
+  chipText: {
+    fontSize: 11,
+    color: '#475569',
+    fontWeight: '500',
+  },
+  descriptionText: {
+    fontSize: 12,
+    color: '#64748b',
+    lineHeight: 16,
+  },
+  cardFooter: {
+    flexDirection: 'row',
+    justifyContent: 'flex-end',
+    gap: 8,
+    paddingTop: 8,
+    borderTopWidth: 1,
+    borderTopColor: '#f1f5f9',
+  },
+  actionButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    paddingVertical: 5,
+    paddingHorizontal: 10,
+    borderRadius: 6,
+    borderWidth: 1,
+    borderColor: '#e2e8f0',
+  },
+  deleteButton: {
+    borderColor: '#fecdd3',
+  },
+  actionButtonText: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: '#2563eb',
+  },
+  modalBackdrop: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.4)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 20,
+  },
+  statusDialog: {
+    backgroundColor: '#ffffff',
+    borderRadius: 16,
+    padding: 20,
+    width: '100%',
+    maxWidth: 340,
+    shadowColor: '#000000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.15,
+    shadowRadius: 10,
+    elevation: 5,
+  },
+  statusDialogTitle: {
+    fontSize: 16,
+    fontWeight: 'bold',
+    color: '#0f172a',
+    marginBottom: 4,
+  },
+  statusDialogDesc: {
+    fontSize: 12,
+    color: '#64748b',
+    marginBottom: 14,
+  },
+  statusOptionRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingVertical: 10,
+    paddingHorizontal: 12,
+    borderRadius: 8,
+    marginBottom: 4,
+  },
+  statusOptionSelected: {
+    backgroundColor: '#eff6ff',
+  },
+  statusOptionText: {
+    fontSize: 13,
+    fontWeight: '500',
+    color: '#334155',
+  },
+  statusOptionTextSelected: {
+    color: '#2563eb',
+    fontWeight: 'bold',
+  },
+  filterSheet: {
+    backgroundColor: '#ffffff',
+    borderRadius: 20,
+    padding: 20,
+    width: '100%',
+    maxHeight: '85%',
+  },
+  filterSheetHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 16,
+  },
+  filterSheetTitle: {
+    fontSize: 17,
+    fontWeight: 'bold',
+    color: '#0f172a',
+  },
+  filterSheetBody: {
+    gap: 12,
+    paddingBottom: 16,
+  },
+  filterLabel: {
+    fontSize: 12,
+    fontWeight: 'bold',
+    color: '#334155',
+    marginTop: 6,
+  },
+  filterOptionWrap: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+  },
+  filterSelectChip: {
+    paddingVertical: 6,
+    paddingHorizontal: 10,
+    borderRadius: 8,
+    backgroundColor: '#f8fafc',
+    borderWidth: 1,
+    borderColor: '#e2e8f0',
+  },
+  filterSelectChipActive: {
+    backgroundColor: '#2563eb',
+    borderColor: '#2563eb',
+  },
+  filterSelectChipText: {
+    fontSize: 12,
+    fontWeight: '500',
+    color: '#475569',
+  },
+  filterSelectChipTextActive: {
+    color: '#ffffff',
+    fontWeight: 'bold',
+  },
+  filterFooter: {
+    flexDirection: 'row',
+    gap: 10,
+    paddingTop: 12,
+    borderTopWidth: 1,
+    borderTopColor: '#f1f5f9',
+  },
+  resetFilterButton: {
+    flex: 1,
+    height: 44,
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: '#cbd5e1',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  resetFilterText: {
+    fontSize: 13,
+    fontWeight: '600',
+    color: '#475569',
+  },
+  applyFilterButton: {
+    flex: 2,
+    height: 44,
+    borderRadius: 10,
+    backgroundColor: '#2563eb',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  applyFilterText: {
+    fontSize: 13,
+    fontWeight: '600',
+    color: '#ffffff',
+  },
+});
