@@ -1,0 +1,532 @@
+'use client';
+
+import React, { useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
+import { Plus, Building2, Briefcase, Loader2, ArrowLeft } from 'lucide-react';
+import { billService } from '@/services/bill.service';
+import { officeService } from '@/services/office.service';
+import { organizationService } from '@/services/organization.service';
+import { Office, Organization, Bill } from '@/types';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogFooter,
+} from '@/components/ui/dialog';
+import { paisaToBdt } from '@/lib/utils';
+import { toast } from 'sonner';
+
+const billFormSchema = z.object({
+  date: z.string().min(1, 'Date is required'),
+  office: z.string().min(1, 'Please select an office'),
+  userName: z.string().trim().min(1, 'User name is required'),
+  description: z.string().trim().min(1, 'Description is required'),
+  amount: z.number().min(0.01, 'Amount must be greater than 0'),
+  organization: z.string().min(1, 'Please select an organization'),
+  status: z.enum(['Note Initiate', 'Bill Submit To Accounts', 'Bill Paid']),
+  comments: z.string().trim().optional(),
+});
+
+type BillFormValues = z.infer<typeof billFormSchema>;
+
+interface BillFormProps {
+  initialData?: Bill;
+  isEdit?: boolean;
+}
+
+export function BillForm({ initialData, isEdit = false }: BillFormProps) {
+  const router = useRouter();
+
+  const [offices, setOffices] = useState<Office[]>([]);
+  const [organizations, setOrganizations] = useState<Organization[]>([]);
+  const [loadingOptions, setLoadingOptions] = useState(true);
+
+  // Quick-Add Office Modal State
+  const [officeModalOpen, setOfficeModalOpen] = useState(false);
+  const [newOfficeName, setNewOfficeName] = useState('');
+  const [creatingOffice, setCreatingOffice] = useState(false);
+  const [officeError, setOfficeError] = useState<string | null>(null);
+
+  // Quick-Add Organization Modal State
+  const [orgModalOpen, setOrgModalOpen] = useState(false);
+  const [newOrgName, setNewOrgName] = useState('');
+  const [creatingOrg, setCreatingOrg] = useState(false);
+  const [orgError, setOrgError] = useState<string | null>(null);
+
+  const {
+    register,
+    handleSubmit,
+    setValue,
+    formState: { errors, isSubmitting },
+  } = useForm<BillFormValues>({
+    resolver: zodResolver(billFormSchema),
+    defaultValues: {
+      date: initialData?.date
+        ? new Date(initialData.date).toISOString().split('T')[0]
+        : new Date().toISOString().split('T')[0],
+      office: initialData?.office?._id || '',
+      userName: initialData?.userName || '',
+      description: initialData?.description || '',
+      amount: initialData ? paisaToBdt(initialData.amountPaisa) : 0,
+      organization: initialData?.organization?._id || '',
+      status: initialData?.status || 'Note Initiate',
+      comments: initialData?.comments || '',
+    },
+  });
+
+  const loadOptions = async () => {
+    try {
+      setLoadingOptions(true);
+      const [fetchedOffices, fetchedOrgs] = await Promise.all([
+        officeService.getOffices(),
+        organizationService.getOrganizations(),
+      ]);
+      setOffices(fetchedOffices);
+      setOrganizations(fetchedOrgs);
+    } catch {
+      toast.error('Failed to load offices and organizations');
+    } finally {
+      setLoadingOptions(false);
+    }
+  };
+
+  useEffect(() => {
+    loadOptions();
+  }, []);
+
+  const handleCreateOffice = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newOfficeName.trim()) {
+      setOfficeError('Office name is required');
+      return;
+    }
+
+    setCreatingOffice(true);
+    setOfficeError(null);
+    try {
+      const created = await officeService.createOffice(newOfficeName.trim());
+      setOffices((prev) => [...prev, created]);
+      // Auto-select in form
+      setValue('office', created._id);
+      toast.success(`Office "${created.name}" created and selected!`);
+      setNewOfficeName('');
+      setOfficeModalOpen(false);
+    } catch (err: unknown) {
+      const msg =
+        typeof err === 'object' && err !== null && 'message' in err
+          ? String((err as { message: string }).message)
+          : 'Failed to create office';
+      setOfficeError(msg);
+    } finally {
+      setCreatingOffice(false);
+    }
+  };
+
+  const handleCreateOrg = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newOrgName.trim()) {
+      setOrgError('Organization name is required');
+      return;
+    }
+
+    setCreatingOrg(true);
+    setOrgError(null);
+    try {
+      const created = await organizationService.createOrganization(
+        newOrgName.trim()
+      );
+      setOrganizations((prev) => [...prev, created]);
+      // Auto-select in form
+      setValue('organization', created._id);
+      toast.success(`Organization "${created.name}" created and selected!`);
+      setNewOrgName('');
+      setOrgModalOpen(false);
+    } catch (err: unknown) {
+      const msg =
+        typeof err === 'object' && err !== null && 'message' in err
+          ? String((err as { message: string }).message)
+          : 'Failed to create organization';
+      setOrgError(msg);
+    } finally {
+      setCreatingOrg(false);
+    }
+  };
+
+  const onSubmit = async (values: BillFormValues) => {
+    try {
+      if (isEdit && initialData) {
+        await billService.updateBill(initialData._id, {
+          ...values,
+          amount: Number(values.amount),
+        });
+        toast.success('Bill updated successfully');
+      } else {
+        await billService.createBill({
+          ...values,
+          amount: Number(values.amount),
+        });
+        toast.success('Bill created successfully');
+      }
+      router.push('/bills');
+    } catch (err: unknown) {
+      const msg =
+        typeof err === 'object' && err !== null && 'message' in err
+          ? String((err as { message: string }).message)
+          : 'Failed to save bill';
+      toast.error(msg);
+    }
+  };
+
+  return (
+    <div className="space-y-6">
+      <div className="flex items-center space-x-3">
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => router.push('/bills')}
+          className="text-slate-600"
+        >
+          <ArrowLeft className="w-4 h-4 mr-1.5" />
+          Back to Bills
+        </Button>
+        <h1 className="text-xl font-bold text-slate-900">
+          {isEdit ? 'Edit Bill' : 'Create New Bill'}
+        </h1>
+      </div>
+
+      <form
+        onSubmit={handleSubmit(onSubmit)}
+        className="bg-white rounded-xl border border-slate-200 p-6 shadow-2xs space-y-6"
+      >
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          {/* Bill Date */}
+          <div className="space-y-1.5">
+            <label className="text-xs font-semibold text-slate-700">
+              Bill Date <span className="text-rose-500">*</span>
+            </label>
+            <Input type="date" disabled={isSubmitting} {...register('date')} />
+            {errors.date && (
+              <p className="text-xs text-rose-500">{errors.date.message}</p>
+            )}
+          </div>
+
+          {/* User Name */}
+          <div className="space-y-1.5">
+            <label className="text-xs font-semibold text-slate-700">
+              User Name (Bill Associate) <span className="text-rose-500">*</span>
+            </label>
+            <Input
+              placeholder="Person or staff associated with this bill"
+              disabled={isSubmitting}
+              {...register('userName')}
+            />
+            {errors.userName && (
+              <p className="text-xs text-rose-500">{errors.userName.message}</p>
+            )}
+          </div>
+
+          {/* Office (Dynamic Select) */}
+          <div className="space-y-1.5">
+            <div className="flex items-center justify-between">
+              <label className="text-xs font-semibold text-slate-700 flex items-center space-x-1">
+                <Building2 className="w-3.5 h-3.5 text-slate-400" />
+                <span>Office</span>
+                <span className="text-rose-500">*</span>
+              </label>
+              <button
+                type="button"
+                onClick={() => {
+                  setNewOfficeName('');
+                  setOfficeError(null);
+                  setOfficeModalOpen(true);
+                }}
+                className="text-[11px] font-semibold text-blue-600 hover:text-blue-700 hover:underline flex items-center space-x-0.5 cursor-pointer"
+              >
+                <Plus className="w-3 h-3" />
+                <span>Add Office</span>
+              </button>
+            </div>
+            <select
+              disabled={isSubmitting || loadingOptions}
+              {...register('office')}
+              className="w-full h-9 px-3 rounded-md border border-input bg-transparent text-sm focus:outline-none focus:ring-1 focus:ring-ring text-slate-800"
+            >
+              <option value="">-- Select Office --</option>
+              {offices.map((o) => (
+                <option key={o._id} value={o._id}>
+                  {o.name}
+                </option>
+              ))}
+            </select>
+            {errors.office && (
+              <p className="text-xs text-rose-500">{errors.office.message}</p>
+            )}
+          </div>
+
+          {/* Organization (Dynamic Select) */}
+          <div className="space-y-1.5">
+            <div className="flex items-center justify-between">
+              <label className="text-xs font-semibold text-slate-700 flex items-center space-x-1">
+                <Briefcase className="w-3.5 h-3.5 text-slate-400" />
+                <span>Organization / Vendor</span>
+                <span className="text-rose-500">*</span>
+              </label>
+              <button
+                type="button"
+                onClick={() => {
+                  setNewOrgName('');
+                  setOrgError(null);
+                  setOrgModalOpen(true);
+                }}
+                className="text-[11px] font-semibold text-blue-600 hover:text-blue-700 hover:underline flex items-center space-x-0.5 cursor-pointer"
+              >
+                <Plus className="w-3 h-3" />
+                <span>Add Organization</span>
+              </button>
+            </div>
+            <select
+              disabled={isSubmitting || loadingOptions}
+              {...register('organization')}
+              className="w-full h-9 px-3 rounded-md border border-input bg-transparent text-sm focus:outline-none focus:ring-1 focus:ring-ring text-slate-800"
+            >
+              <option value="">-- Select Organization --</option>
+              {organizations.map((org) => (
+                <option key={org._id} value={org._id}>
+                  {org.name}
+                </option>
+              ))}
+            </select>
+            {errors.organization && (
+              <p className="text-xs text-rose-500">
+                {errors.organization.message}
+              </p>
+            )}
+          </div>
+
+          {/* Amount in BDT */}
+          <div className="space-y-1.5">
+            <label className="text-xs font-semibold text-slate-700">
+              Amount (BDT ৳) <span className="text-rose-500">*</span>
+            </label>
+            <Input
+              type="number"
+              step="0.01"
+              placeholder="e.g., 2500.50"
+              disabled={isSubmitting}
+              {...register('amount', { valueAsNumber: true })}
+            />
+            {errors.amount && (
+              <p className="text-xs text-rose-500">{errors.amount.message}</p>
+            )}
+          </div>
+
+          {/* Status */}
+          <div className="space-y-1.5">
+            <label className="text-xs font-semibold text-slate-700">
+              Workflow Status <span className="text-rose-500">*</span>
+            </label>
+            <select
+              disabled={isSubmitting}
+              {...register('status')}
+              className="w-full h-9 px-3 rounded-md border border-input bg-transparent text-sm focus:outline-none focus:ring-1 focus:ring-ring text-slate-800"
+            >
+              <option value="Note Initiate">Note Initiate</option>
+              <option value="Bill Submit To Accounts">
+                Bill Submit To Accounts
+              </option>
+              <option value="Bill Paid">Bill Paid</option>
+            </select>
+            {errors.status && (
+              <p className="text-xs text-rose-500">{errors.status.message}</p>
+            )}
+          </div>
+        </div>
+
+        {/* Description */}
+        <div className="space-y-1.5">
+          <label className="text-xs font-semibold text-slate-700">
+            Description <span className="text-rose-500">*</span>
+          </label>
+          <textarea
+            rows={2}
+            placeholder="Details of the bill expense or purpose..."
+            disabled={isSubmitting}
+            {...register('description')}
+            className="w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-2xs focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+          />
+          {errors.description && (
+            <p className="text-xs text-rose-500">
+              {errors.description.message}
+            </p>
+          )}
+        </div>
+
+        {/* Comments */}
+        <div className="space-y-1.5">
+          <label className="text-xs font-semibold text-slate-700">
+            Internal Comments (Optional)
+          </label>
+          <textarea
+            rows={2}
+            placeholder="Additional notes for accounts or records..."
+            disabled={isSubmitting}
+            {...register('comments')}
+            className="w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-2xs focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+          />
+        </div>
+
+        <div className="flex items-center justify-end space-x-3 pt-4 border-t border-slate-100">
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => router.push('/bills')}
+            disabled={isSubmitting}
+          >
+            Cancel
+          </Button>
+          <Button
+            type="submit"
+            className="bg-blue-600 hover:bg-blue-700 text-white font-medium"
+            disabled={isSubmitting}
+          >
+            {isSubmitting ? (
+              <>
+                <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                Saving Bill...
+              </>
+            ) : isEdit ? (
+              'Update Bill'
+            ) : (
+              'Save Bill'
+            )}
+          </Button>
+        </div>
+      </form>
+
+      {/* Quick Add Office Modal */}
+      <Dialog open={officeModalOpen} onOpenChange={setOfficeModalOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Add New Office</DialogTitle>
+            <DialogDescription>
+              Create an office option. It will be immediately selected in your
+              bill form.
+            </DialogDescription>
+          </DialogHeader>
+
+          <form onSubmit={handleCreateOffice} className="space-y-4 pt-2">
+            {officeError && (
+              <div className="p-3 text-xs text-rose-600 bg-rose-50 border border-rose-200 rounded-lg">
+                {officeError}
+              </div>
+            )}
+
+            <div className="space-y-1.5">
+              <label className="text-xs font-semibold text-slate-700">
+                Office Name <span className="text-rose-500">*</span>
+              </label>
+              <Input
+                placeholder="e.g. Dhaka Branch, Regional HQ"
+                value={newOfficeName}
+                onChange={(e) => setNewOfficeName(e.target.value)}
+                disabled={creatingOffice}
+                autoFocus
+              />
+            </div>
+
+            <DialogFooter className="pt-4">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setOfficeModalOpen(false)}
+                disabled={creatingOffice}
+              >
+                Cancel
+              </Button>
+              <Button
+                type="submit"
+                className="bg-blue-600 hover:bg-blue-700 text-white"
+                disabled={creatingOffice}
+              >
+                {creatingOffice ? (
+                  <>
+                    <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                    Adding...
+                  </>
+                ) : (
+                  'Add & Select'
+                )}
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
+
+      {/* Quick Add Organization Modal */}
+      <Dialog open={orgModalOpen} onOpenChange={setOrgModalOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Add New Organization</DialogTitle>
+            <DialogDescription>
+              Create an organization vendor option. It will be immediately
+              selected in your bill form.
+            </DialogDescription>
+          </DialogHeader>
+
+          <form onSubmit={handleCreateOrg} className="space-y-4 pt-2">
+            {orgError && (
+              <div className="p-3 text-xs text-rose-600 bg-rose-50 border border-rose-200 rounded-lg">
+                {orgError}
+              </div>
+            )}
+
+            <div className="space-y-1.5">
+              <label className="text-xs font-semibold text-slate-700">
+                Organization Name <span className="text-rose-500">*</span>
+              </label>
+              <Input
+                placeholder="e.g. Walton, Aarong, Beximco"
+                value={newOrgName}
+                onChange={(e) => setNewOrgName(e.target.value)}
+                disabled={creatingOrg}
+                autoFocus
+              />
+            </div>
+
+            <DialogFooter className="pt-4">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setOrgModalOpen(false)}
+                disabled={creatingOrg}
+              >
+                Cancel
+              </Button>
+              <Button
+                type="submit"
+                className="bg-blue-600 hover:bg-blue-700 text-white"
+                disabled={creatingOrg}
+              >
+                {creatingOrg ? (
+                  <>
+                    <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                    Adding...
+                  </>
+                ) : (
+                  'Add & Select'
+                )}
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}
