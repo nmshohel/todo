@@ -301,7 +301,9 @@ export default function TodosScreen() {
               </View>
 
               {item.description ? (
-                <Text style={styles.todoDesc}>{item.description}</Text>
+                <Text style={styles.todoDesc} numberOfLines={1}>
+                  {item.description}
+                </Text>
               ) : null}
 
               <View style={styles.cardFooter}>
@@ -534,14 +536,15 @@ const styles = StyleSheet.create({
   },
   todoCard: {
     backgroundColor: '#ffffff',
-    borderRadius: 12,
-    padding: 14,
+    borderRadius: 10,
+    paddingVertical: 10,
+    paddingHorizontal: 12,
     borderWidth: 1,
     borderColor: '#e2e8f0',
     shadowColor: '#000000',
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.03,
-    shadowRadius: 3,
+    shadowRadius: 2,
     elevation: 1,
   },
   cardHeader: {
@@ -557,7 +560,7 @@ const styles = StyleSheet.create({
     marginRight: 8,
   },
   todoTitle: {
-    fontSize: 14,
+    fontSize: 13.5,
     fontWeight: '600',
     color: '#0f172a',
     flex: 1,
@@ -568,37 +571,37 @@ const styles = StyleSheet.create({
   },
   actionsGroup: {
     flexDirection: 'row',
-    gap: 6,
+    gap: 4,
   },
   actionBtn: {
-    padding: 6,
+    padding: 4,
   },
   todoDesc: {
-    fontSize: 12,
+    fontSize: 11.5,
     color: '#64748b',
-    marginTop: 6,
-    lineHeight: 18,
+    marginTop: 3,
+    lineHeight: 16,
   },
   cardFooter: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginTop: 10,
-    paddingTop: 8,
+    marginTop: 6,
+    paddingTop: 5,
     borderTopWidth: 1,
     borderTopColor: '#f1f5f9',
   },
   cardDate: {
-    fontSize: 11,
+    fontSize: 10.5,
     color: '#94a3b8',
   },
   statusBadge: {
-    paddingHorizontal: 8,
+    paddingHorizontal: 7,
     paddingVertical: 2,
-    borderRadius: 6,
+    borderRadius: 5,
   },
   statusBadgeText: {
-    fontSize: 11,
+    fontSize: 10.5,
     fontWeight: '600',
   },
   modalOverlay: {

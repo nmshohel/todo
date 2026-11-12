@@ -326,7 +326,7 @@ export default function BillsScreen() {
 
               {/* Description */}
               {item.description ? (
-                <Text style={styles.descriptionText} numberOfLines={2}>
+                <Text style={styles.descriptionText} numberOfLines={1}>
                   {item.description}
                 </Text>
               ) : null}
@@ -694,16 +694,17 @@ const styles = StyleSheet.create({
   },
   billCard: {
     backgroundColor: '#ffffff',
-    borderRadius: 14,
-    padding: 14,
+    borderRadius: 11,
+    paddingVertical: 10,
+    paddingHorizontal: 12,
     borderWidth: 1,
     borderColor: '#e2e8f0',
     shadowColor: '#000000',
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.03,
-    shadowRadius: 3,
+    shadowRadius: 2,
     elevation: 1,
-    gap: 8,
+    gap: 5,
   },
   cardTopRow: {
     flexDirection: 'row',
@@ -711,20 +712,20 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   billDate: {
-    fontSize: 12,
+    fontSize: 11,
     color: '#64748b',
     fontWeight: '500',
   },
   statusBadge: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 6,
+    gap: 3,
+    paddingHorizontal: 7,
+    paddingVertical: 2,
+    borderRadius: 5,
   },
   statusBadgeText: {
-    fontSize: 11,
+    fontSize: 10.5,
     fontWeight: '600',
   },
   cardMainRow: {
@@ -733,57 +734,57 @@ const styles = StyleSheet.create({
     alignItems: 'baseline',
   },
   userNameText: {
-    fontSize: 15,
+    fontSize: 14,
     fontWeight: 'bold',
     color: '#0f172a',
     flex: 1,
     marginRight: 8,
   },
   amountText: {
-    fontSize: 16,
+    fontSize: 14.5,
     fontWeight: 'bold',
     color: '#0f172a',
   },
   chipsRow: {
     flexDirection: 'row',
-    gap: 8,
+    gap: 6,
     flexWrap: 'wrap',
   },
   chip: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
+    gap: 3,
     backgroundColor: '#f1f5f9',
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 6,
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderRadius: 5,
     maxWidth: '48%',
   },
   chipText: {
-    fontSize: 11,
+    fontSize: 10.5,
     color: '#475569',
     fontWeight: '500',
   },
   descriptionText: {
-    fontSize: 12,
+    fontSize: 11.5,
     color: '#64748b',
-    lineHeight: 16,
+    lineHeight: 15,
   },
   cardFooter: {
     flexDirection: 'row',
     justifyContent: 'flex-end',
-    gap: 8,
-    paddingTop: 8,
+    gap: 6,
+    paddingTop: 5,
     borderTopWidth: 1,
     borderTopColor: '#f1f5f9',
   },
   actionButton: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
-    paddingVertical: 5,
-    paddingHorizontal: 10,
-    borderRadius: 6,
+    gap: 3,
+    paddingVertical: 3,
+    paddingHorizontal: 8,
+    borderRadius: 5,
     borderWidth: 1,
     borderColor: '#e2e8f0',
   },
@@ -791,7 +792,7 @@ const styles = StyleSheet.create({
     borderColor: '#fecdd3',
   },
   actionButtonText: {
-    fontSize: 12,
+    fontSize: 11,
     fontWeight: '600',
     color: '#2563eb',
   },
