@@ -322,7 +322,7 @@ Requirements:
    - `description`: String, required, trimmed.
    - `amountPaisa`: Number, integer, min 0, required.
    - `organization`: ObjectId ref "Organization", required.
-   - `status`: String, enum: `["Note Initiate", "Bill Submit To Accounts", "Bill Paid"]`, default: `"Note Initiate"`.
+   - `status`: String, enum: `["Note Not Given", "Note Initiate", "Bill Submit To Accounts", "Bill Paid"]`, default: `"Note Not Given"`.
    - `comments`: String, optional.
    - `createdBy`: ObjectId ref "User", required.
    - Timestamps: true.

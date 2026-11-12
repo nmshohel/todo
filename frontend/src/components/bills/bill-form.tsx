@@ -30,7 +30,7 @@ const billFormSchema = z.object({
   description: z.string().trim().min(1, 'Description is required'),
   amount: z.number().min(0.01, 'Amount must be greater than 0'),
   organization: z.string().min(1, 'Please select an organization'),
-  status: z.enum(['Note Initiate', 'Bill Submit To Accounts', 'Bill Paid']),
+  status: z.enum(['Note Not Given', 'Note Initiate', 'Bill Submit To Accounts', 'Bill Paid']),
   comments: z.string().trim().optional(),
 });
 
@@ -76,7 +76,7 @@ export function BillForm({ initialData, isEdit = false }: BillFormProps) {
       description: initialData?.description || '',
       amount: initialData ? paisaToBdt(initialData.amountPaisa) : 0,
       organization: initialData?.organization?._id || '',
-      status: initialData?.status || 'Note Initiate',
+      status: initialData?.status || 'Note Not Given',
       comments: initialData?.comments || '',
     },
   });
@@ -337,6 +337,7 @@ export function BillForm({ initialData, isEdit = false }: BillFormProps) {
               {...register('status')}
               className="w-full h-9 px-3 rounded-md border border-input bg-transparent text-sm focus:outline-none focus:ring-1 focus:ring-ring text-slate-800"
             >
+              <option value="Note Not Given">Note Not Given</option>
               <option value="Note Initiate">Note Initiate</option>
               <option value="Bill Submit To Accounts">
                 Bill Submit To Accounts

@@ -11,7 +11,7 @@ export const createBillSchema = z.object({
   amountPaisa: z.number().int().min(0, 'amountPaisa must be non-negative integer').optional(),
   organization: z.string().regex(objectIdRegex, 'Invalid Organization ID format'),
   status: z
-    .enum(['Note Initiate', 'Bill Submit To Accounts', 'Bill Paid'])
+    .enum(['Note Not Given', 'Note Initiate', 'Bill Submit To Accounts', 'Bill Paid'])
     .optional(),
   comments: z.string().trim().optional(),
 }).refine((data) => data.amount !== undefined || data.amountPaisa !== undefined, {
@@ -28,17 +28,17 @@ export const updateBillSchema = z.object({
   amountPaisa: z.number().int().min(0, 'amountPaisa must be non-negative integer').optional(),
   organization: z.string().regex(objectIdRegex, 'Invalid Organization ID format').optional(),
   status: z
-    .enum(['Note Initiate', 'Bill Submit To Accounts', 'Bill Paid'])
+    .enum(['Note Not Given', 'Note Initiate', 'Bill Submit To Accounts', 'Bill Paid'])
     .optional(),
   comments: z.string().trim().optional(),
 });
 
 export const updateBillStatusSchema = z.object({
-  status: z.enum(['Note Initiate', 'Bill Submit To Accounts', 'Bill Paid']),
+  status: z.enum(['Note Not Given', 'Note Initiate', 'Bill Submit To Accounts', 'Bill Paid']),
 });
 
 export const billQuerySchema = z.object({
-  status: z.enum(['Note Initiate', 'Bill Submit To Accounts', 'Bill Paid']).optional(),
+  status: z.enum(['Note Not Given', 'Note Initiate', 'Bill Submit To Accounts', 'Bill Paid']).optional(),
   office: z.string().regex(objectIdRegex, 'Invalid Office ID format').optional(),
   organization: z.string().regex(objectIdRegex, 'Invalid Organization ID format').optional(),
   startDate: z.string().optional(),

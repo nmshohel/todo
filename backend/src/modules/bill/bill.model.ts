@@ -1,6 +1,7 @@
 import { Schema, model, Document, Types } from 'mongoose';
 
 export type BillStatus =
+  | 'Note Not Given'
   | 'Note Initiate'
   | 'Bill Submit To Accounts'
   | 'Bill Paid';
@@ -57,10 +58,10 @@ const billSchema = new Schema<IBill>(
     status: {
       type: String,
       enum: {
-        values: ['Note Initiate', 'Bill Submit To Accounts', 'Bill Paid'],
+        values: ['Note Not Given', 'Note Initiate', 'Bill Submit To Accounts', 'Bill Paid'],
         message: '{VALUE} is not a valid bill status',
       },
-      default: 'Note Initiate',
+      default: 'Note Not Given',
     },
     comments: {
       type: String,

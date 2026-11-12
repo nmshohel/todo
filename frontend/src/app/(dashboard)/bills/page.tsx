@@ -15,6 +15,7 @@ import {
   Clock,
   Send,
   CheckCircle2,
+  FileText,
 } from 'lucide-react';
 import { billService, BillQueryParams } from '@/services/bill.service';
 import { officeService } from '@/services/office.service';
@@ -140,11 +141,18 @@ export default function BillsPage() {
           </Badge>
         );
       case 'Note Initiate':
-      default:
         return (
           <Badge variant="warning" className="cursor-pointer gap-1">
             <Clock className="w-3 h-3" />
             Note Initiate
+          </Badge>
+        );
+      case 'Note Not Given':
+      default:
+        return (
+          <Badge variant="secondary" className="cursor-pointer gap-1 bg-slate-200 text-slate-700">
+            <FileText className="w-3 h-3" />
+            Note Not Given
           </Badge>
         );
     }
@@ -188,6 +196,7 @@ export default function BillsPage() {
           className="h-9 px-3 rounded-md border border-input bg-transparent text-sm focus:outline-none focus:ring-1 focus:ring-ring text-slate-700"
         >
           <option value="ALL">All Statuses</option>
+          <option value="Note Not Given">Note Not Given</option>
           <option value="Note Initiate">Note Initiate</option>
           <option value="Bill Submit To Accounts">
             Bill Submit To Accounts
@@ -309,6 +318,7 @@ export default function BillsPage() {
                         }
                         className="opacity-0 absolute inset-0 w-full h-full cursor-pointer"
                       >
+                        <option value="Note Not Given">Note Not Given</option>
                         <option value="Note Initiate">Note Initiate</option>
                         <option value="Bill Submit To Accounts">
                           Bill Submit To Accounts

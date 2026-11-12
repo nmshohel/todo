@@ -62,9 +62,10 @@ Bill fields:
 
 Bill status values (store these exact values):
 
-1.  `Note Initiate`
-2.  `Bill Submit To Accounts`
-3.  `Bill Paid`
+1.  `Note Not Given`
+2.  `Note Initiate`
+3.  `Bill Submit To Accounts`
+4.  `Bill Paid`
 
 The bill status can be changed from the bill list or bill details page.
 There is no status-history feature in the current scope.

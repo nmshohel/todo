@@ -58,7 +58,7 @@ export class BillService {
       description: data.description,
       amountPaisa,
       organization: data.organization,
-      status: data.status || 'Note Initiate',
+      status: data.status || 'Note Not Given',
       comments: data.comments || '',
       createdBy: userId,
     });
@@ -230,6 +230,7 @@ export class BillService {
     let unpaidAmountPaisa = 0;
 
     const statusBreakdown: Record<string, { count: number; amountPaisa: number; amountBDT: number }> = {
+      'Note Not Given': { count: 0, amountPaisa: 0, amountBDT: 0 },
       'Note Initiate': { count: 0, amountPaisa: 0, amountBDT: 0 },
       'Bill Submit To Accounts': { count: 0, amountPaisa: 0, amountBDT: 0 },
       'Bill Paid': { count: 0, amountPaisa: 0, amountBDT: 0 },

@@ -12,6 +12,7 @@ import {
   Loader2,
   CheckSquare,
   Receipt,
+  FileText,
 } from 'lucide-react';
 import { dashboardService } from '@/services/dashboard.service';
 import { DashboardSummary } from '@/types';
@@ -191,13 +192,32 @@ export default function DashboardPage() {
           </div>
         </CardHeader>
         <CardContent className="pt-6">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            {/* Stage 1: Note Initiate */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {/* Stage 1: Note Not Given */}
+            <div className="p-4 rounded-xl border border-slate-200 bg-slate-50/50 space-y-2">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-semibold text-slate-800 flex items-center space-x-1.5">
+                  <FileText className="w-3.5 h-3.5 text-slate-500" />
+                  <span>1. Note Not Given</span>
+                </span>
+                <Badge variant="secondary">
+                  {bills?.statusBreakdown?.['Note Not Given']?.count || 0}
+                </Badge>
+              </div>
+              <div className="text-xl font-bold text-slate-900">
+                {formatBDT(bills?.statusBreakdown?.['Note Not Given']?.amountPaisa || 0)}
+              </div>
+              <p className="text-[11px] text-slate-500">
+                Initial stage without note initiated
+              </p>
+            </div>
+
+            {/* Stage 2: Note Initiate */}
             <div className="p-4 rounded-xl border border-amber-200/70 bg-amber-50/30 space-y-2">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-semibold text-amber-900 flex items-center space-x-1.5">
                   <Clock className="w-3.5 h-3.5 text-amber-600" />
-                  <span>1. Note Initiate</span>
+                  <span>2. Note Initiate</span>
                 </span>
                 <Badge variant="warning">
                   {bills?.statusBreakdown?.['Note Initiate']?.count || 0}
@@ -211,12 +231,12 @@ export default function DashboardPage() {
               </p>
             </div>
 
-            {/* Stage 2: Bill Submit To Accounts */}
+            {/* Stage 3: Bill Submit To Accounts */}
             <div className="p-4 rounded-xl border border-blue-200/70 bg-blue-50/30 space-y-2">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-semibold text-blue-900 flex items-center space-x-1.5">
                   <Send className="w-3.5 h-3.5 text-blue-600" />
-                  <span>2. Bill Submit To Accounts</span>
+                  <span>3. Bill Submit To Accounts</span>
                 </span>
                 <Badge variant="info">
                   {bills?.statusBreakdown?.['Bill Submit To Accounts']?.count || 0}
@@ -230,12 +250,12 @@ export default function DashboardPage() {
               </p>
             </div>
 
-            {/* Stage 3: Bill Paid */}
+            {/* Stage 4: Bill Paid */}
             <div className="p-4 rounded-xl border border-emerald-200/70 bg-emerald-50/30 space-y-2">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-semibold text-emerald-900 flex items-center space-x-1.5">
                   <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
-                  <span>3. Bill Paid</span>
+                  <span>4. Bill Paid</span>
                 </span>
                 <Badge variant="success">
                   {bills?.statusBreakdown?.['Bill Paid']?.count || 0}
