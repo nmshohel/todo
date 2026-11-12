@@ -186,18 +186,19 @@ export default function DashboardLayout({
       {/* Main Content Area */}
       <div className="flex-1 flex flex-col min-w-0">
         {/* Top Header */}
-        <header className="h-16 bg-white border-b border-slate-200 flex items-center justify-between px-6 sticky top-0 z-30 shadow-xs">
-          <div className="flex items-center space-x-4">
+        <header className="h-16 bg-white border-b border-slate-200 flex items-center justify-between px-3.5 sm:px-6 sticky top-0 z-30 shadow-xs">
+          <div className="flex items-center space-x-3 sm:space-x-4">
             <button
               onClick={() => setMobileMenuOpen(true)}
-              className="p-1.5 -ml-1 text-slate-600 hover:text-slate-900 md:hidden rounded-lg hover:bg-slate-100"
+              className="p-2 -ml-1 text-slate-600 hover:text-slate-900 md:hidden rounded-lg hover:bg-slate-100 touch-manipulation cursor-pointer"
+              aria-label="Toggle navigation menu"
             >
               <Menu className="w-5 h-5" />
             </button>
-            <h2 className="text-lg font-semibold text-slate-800">{pageTitle}</h2>
+            <h2 className="text-base sm:text-lg font-semibold text-slate-800">{pageTitle}</h2>
           </div>
 
-          <div className="flex items-center space-x-3">
+          <div className="flex items-center space-x-2 sm:space-x-3">
             <div className="hidden sm:flex flex-col text-right mr-1">
               <span className="text-xs font-semibold text-slate-800">{user?.name}</span>
               <span className="text-[11px] text-slate-400">{user?.email}</span>
@@ -205,17 +206,17 @@ export default function DashboardLayout({
             <Button
               variant="outline"
               size="sm"
-              className="text-slate-600 hover:text-rose-600 hover:border-rose-200"
+              className="text-slate-600 hover:text-rose-600 hover:border-rose-200 px-2.5 sm:px-3 text-xs sm:text-sm"
               onClick={logout}
             >
-              <LogOut className="w-4 h-4 mr-1.5" />
-              <span>Logout</span>
+              <LogOut className="w-3.5 h-3.5 sm:w-4 sm:h-4 mr-1 sm:mr-1.5" />
+              <span className="hidden xs:inline">Logout</span>
             </Button>
           </div>
         </header>
 
         {/* Page Content */}
-        <main className="flex-1 p-6 overflow-y-auto max-w-7xl w-full mx-auto">
+        <main className="flex-1 p-3.5 sm:p-6 overflow-y-auto max-w-7xl w-full mx-auto">
           {children}
         </main>
       </div>

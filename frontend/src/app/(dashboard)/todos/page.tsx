@@ -194,7 +194,7 @@ export default function TodosPage() {
         </div>
         <Button
           onClick={handleOpenCreate}
-          className="bg-blue-600 hover:bg-blue-700 text-white font-medium shadow-sm"
+          className="w-full sm:w-auto bg-blue-600 hover:bg-blue-700 text-white font-medium shadow-sm"
         >
           <Plus className="w-4 h-4 mr-1.5" />
           <span>New Todo</span>
@@ -267,9 +267,9 @@ export default function TodosPage() {
               className="p-4 hover:bg-slate-50/80 transition-colors flex items-start justify-between gap-4"
             >
               <div className="space-y-1 min-w-0 flex-1">
-                <div className="flex items-center space-x-2.5">
+                <div className="flex flex-wrap items-center gap-2">
                   <h3
-                    className={`text-sm font-semibold ${
+                    className={`text-sm font-semibold break-words ${
                       todo.status === 'Done'
                         ? 'line-through text-slate-400'
                         : 'text-slate-800'

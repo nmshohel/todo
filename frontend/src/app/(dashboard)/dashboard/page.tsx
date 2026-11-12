@@ -67,15 +67,15 @@ export default function DashboardPage() {
             Real-time financial breakdown, bill workflow status, and task summary
           </p>
         </div>
-        <div className="flex items-center space-x-2.5">
-          <Link href="/todos">
-            <Button variant="outline" size="sm" className="shadow-2xs">
+        <div className="grid grid-cols-2 sm:flex sm:items-center gap-2 sm:gap-2.5 w-full sm:w-auto">
+          <Link href="/todos" className="w-full sm:w-auto">
+            <Button variant="outline" size="sm" className="w-full sm:w-auto shadow-2xs">
               <Plus className="w-4 h-4 mr-1.5" />
               Add Todo
             </Button>
           </Link>
-          <Link href="/bills/create">
-            <Button size="sm" className="bg-blue-600 hover:bg-blue-700 text-white shadow-2xs">
+          <Link href="/bills/create" className="w-full sm:w-auto">
+            <Button size="sm" className="w-full sm:w-auto bg-blue-600 hover:bg-blue-700 text-white shadow-2xs">
               <Plus className="w-4 h-4 mr-1.5" />
               Create Bill
             </Button>

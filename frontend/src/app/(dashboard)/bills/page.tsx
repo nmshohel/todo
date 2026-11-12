@@ -168,8 +168,8 @@ export default function BillsPage() {
             Track expenses, accounts workflows, and vendor bills
           </p>
         </div>
-        <Link href="/bills/create">
-          <Button className="bg-blue-600 hover:bg-blue-700 text-white font-medium shadow-sm">
+        <Link href="/bills/create" className="w-full sm:w-auto">
+          <Button className="w-full sm:w-auto bg-blue-600 hover:bg-blue-700 text-white font-medium shadow-sm">
             <Plus className="w-4 h-4 mr-1.5" />
             <span>New Bill</span>
           </Button>
@@ -262,98 +262,190 @@ export default function BillsPage() {
           )}
         </div>
       ) : (
-        <div className="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-2xs overflow-x-auto">
-          <table className="w-full text-left border-collapse text-sm">
-            <thead>
-              <tr className="border-b border-slate-200 bg-slate-50/75 text-[11px] font-semibold text-slate-600 uppercase tracking-wider">
-                <th className="py-3 px-4">Date</th>
-                <th className="py-3 px-4">User Name</th>
-                <th className="py-3 px-4">Office</th>
-                <th className="py-3 px-4">Organization</th>
-                <th className="py-3 px-4">Description</th>
-                <th className="py-3 px-4">Amount (BDT)</th>
-                <th className="py-3 px-4">Status</th>
-                <th className="py-3 px-4 text-right">Actions</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100">
-              {bills.map((bill) => (
-                <tr
-                  key={bill._id}
-                  className="hover:bg-slate-50/80 transition-colors"
-                >
-                  <td className="py-3.5 px-4 whitespace-nowrap text-xs text-slate-600">
+        <>
+          {/* Mobile Card View (< md) */}
+          <div className="block md:hidden space-y-3">
+            {bills.map((bill) => (
+              <div
+                key={`mobile-${bill._id}`}
+                className="bg-white rounded-xl border border-slate-200 p-4 shadow-2xs space-y-3"
+              >
+                {/* Top row: Date and Status Badge */}
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-medium text-slate-500">
                     {formatDate(bill.date)}
-                  </td>
-                  <td className="py-3.5 px-4 whitespace-nowrap font-medium text-slate-900">
+                  </span>
+                  <div className="relative inline-block">
+                    <select
+                      value={bill.status}
+                      onChange={(e) =>
+                        handleQuickStatusChange(
+                          bill,
+                          e.target.value as BillStatus
+                        )
+                      }
+                      className="opacity-0 absolute inset-0 w-full h-full cursor-pointer"
+                    >
+                      <option value="Note Not Given">Note Not Given</option>
+                      <option value="Note Initiate">Note Initiate</option>
+                      <option value="Bill Submit To Accounts">
+                        Bill Submit To Accounts
+                      </option>
+                      <option value="Bill Paid">Bill Paid</option>
+                    </select>
+                    {getStatusBadge(bill.status)}
+                  </div>
+                </div>
+
+                {/* Second row: Associate name & Amount */}
+                <div className="flex items-baseline justify-between gap-2 border-b border-slate-100 pb-2.5">
+                  <div className="font-semibold text-slate-900 text-sm">
                     {bill.userName}
-                  </td>
-                  <td className="py-3.5 px-4 whitespace-nowrap text-xs text-slate-700">
-                    <span className="inline-flex items-center space-x-1">
-                      <Building2 className="w-3.5 h-3.5 text-slate-400" />
-                      <span>{bill.office?.name || 'Unknown'}</span>
-                    </span>
-                  </td>
-                  <td className="py-3.5 px-4 whitespace-nowrap text-xs text-slate-700">
-                    <span className="inline-flex items-center space-x-1">
-                      <Briefcase className="w-3.5 h-3.5 text-slate-400" />
-                      <span>{bill.organization?.name || 'Unknown'}</span>
-                    </span>
-                  </td>
-                  <td className="py-3.5 px-4 max-w-xs truncate text-xs text-slate-600">
-                    {bill.description}
-                  </td>
-                  <td className="py-3.5 px-4 whitespace-nowrap font-semibold text-slate-900">
+                  </div>
+                  <div className="font-bold text-base text-slate-900 shrink-0">
                     {formatBDT(bill.amountPaisa)}
-                  </td>
-                  <td className="py-3.5 px-4 whitespace-nowrap">
-                    <div className="relative inline-block">
-                      <select
-                        value={bill.status}
-                        onChange={(e) =>
-                          handleQuickStatusChange(
-                            bill,
-                            e.target.value as BillStatus
-                          )
-                        }
-                        className="opacity-0 absolute inset-0 w-full h-full cursor-pointer"
-                      >
-                        <option value="Note Not Given">Note Not Given</option>
-                        <option value="Note Initiate">Note Initiate</option>
-                        <option value="Bill Submit To Accounts">
-                          Bill Submit To Accounts
-                        </option>
-                        <option value="Bill Paid">Bill Paid</option>
-                      </select>
-                      {getStatusBadge(bill.status)}
-                    </div>
-                  </td>
-                  <td className="py-3.5 px-4 whitespace-nowrap text-right">
-                    <div className="flex items-center justify-end space-x-1">
-                      <Link href={`/bills/${bill._id}`}>
+                  </div>
+                </div>
+
+                {/* Badges row: Office and Organization */}
+                <div className="flex flex-wrap items-center gap-2 text-xs text-slate-600">
+                  <span className="inline-flex items-center space-x-1 px-2 py-0.5 rounded-md bg-slate-100 text-slate-700">
+                    <Building2 className="w-3.5 h-3.5 text-slate-400" />
+                    <span>{bill.office?.name || 'Unknown Office'}</span>
+                  </span>
+                  <span className="inline-flex items-center space-x-1 px-2 py-0.5 rounded-md bg-slate-100 text-slate-700">
+                    <Briefcase className="w-3.5 h-3.5 text-slate-400" />
+                    <span>{bill.organization?.name || 'Unknown Org'}</span>
+                  </span>
+                </div>
+
+                {/* Description */}
+                {bill.description && (
+                  <p className="text-xs text-slate-600 line-clamp-2">
+                    {bill.description}
+                  </p>
+                )}
+
+                {/* Bottom row: Action buttons */}
+                <div className="flex items-center justify-end space-x-2 pt-2 border-t border-slate-100">
+                  <Link href={`/bills/${bill._id}`} className="flex-1">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="w-full h-8 text-xs text-slate-700 hover:text-blue-600 hover:border-blue-300"
+                    >
+                      <Edit2 className="w-3.5 h-3.5 mr-1.5" />
+                      Edit
+                    </Button>
+                  </Link>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setDeleteConfirmId(bill._id)}
+                    className="flex-1 h-8 text-xs text-rose-600 hover:text-rose-700 hover:bg-rose-50 hover:border-rose-300"
+                  >
+                    <Trash2 className="w-3.5 h-3.5 mr-1.5" />
+                    Delete
+                  </Button>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Desktop Table View (>= md) */}
+          <div className="hidden md:block bg-white rounded-xl border border-slate-200 overflow-hidden shadow-2xs overflow-x-auto">
+            <table className="w-full text-left border-collapse text-sm">
+              <thead>
+                <tr className="border-b border-slate-200 bg-slate-50/75 text-[11px] font-semibold text-slate-600 uppercase tracking-wider">
+                  <th className="py-3 px-4">Date</th>
+                  <th className="py-3 px-4">User Name</th>
+                  <th className="py-3 px-4">Office</th>
+                  <th className="py-3 px-4">Organization</th>
+                  <th className="py-3 px-4">Description</th>
+                  <th className="py-3 px-4">Amount (BDT)</th>
+                  <th className="py-3 px-4">Status</th>
+                  <th className="py-3 px-4 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {bills.map((bill) => (
+                  <tr
+                    key={bill._id}
+                    className="hover:bg-slate-50/80 transition-colors"
+                  >
+                    <td className="py-3.5 px-4 whitespace-nowrap text-xs text-slate-600">
+                      {formatDate(bill.date)}
+                    </td>
+                    <td className="py-3.5 px-4 whitespace-nowrap font-medium text-slate-900">
+                      {bill.userName}
+                    </td>
+                    <td className="py-3.5 px-4 whitespace-nowrap text-xs text-slate-700">
+                      <span className="inline-flex items-center space-x-1">
+                        <Building2 className="w-3.5 h-3.5 text-slate-400" />
+                        <span>{bill.office?.name || 'Unknown'}</span>
+                      </span>
+                    </td>
+                    <td className="py-3.5 px-4 whitespace-nowrap text-xs text-slate-700">
+                      <span className="inline-flex items-center space-x-1">
+                        <Briefcase className="w-3.5 h-3.5 text-slate-400" />
+                        <span>{bill.organization?.name || 'Unknown'}</span>
+                      </span>
+                    </td>
+                    <td className="py-3.5 px-4 max-w-xs truncate text-xs text-slate-600">
+                      {bill.description}
+                    </td>
+                    <td className="py-3.5 px-4 whitespace-nowrap font-semibold text-slate-900">
+                      {formatBDT(bill.amountPaisa)}
+                    </td>
+                    <td className="py-3.5 px-4 whitespace-nowrap">
+                      <div className="relative inline-block">
+                        <select
+                          value={bill.status}
+                          onChange={(e) =>
+                            handleQuickStatusChange(
+                              bill,
+                              e.target.value as BillStatus
+                            )
+                          }
+                          className="opacity-0 absolute inset-0 w-full h-full cursor-pointer"
+                        >
+                          <option value="Note Not Given">Note Not Given</option>
+                          <option value="Note Initiate">Note Initiate</option>
+                          <option value="Bill Submit To Accounts">
+                            Bill Submit To Accounts
+                          </option>
+                          <option value="Bill Paid">Bill Paid</option>
+                        </select>
+                        {getStatusBadge(bill.status)}
+                      </div>
+                    </td>
+                    <td className="py-3.5 px-4 whitespace-nowrap text-right">
+                      <div className="flex items-center justify-end space-x-1">
+                        <Link href={`/bills/${bill._id}`}>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            className="h-8 w-8 p-0 text-slate-500 hover:text-blue-600"
+                          >
+                            <Edit2 className="w-4 h-4" />
+                          </Button>
+                        </Link>
                         <Button
                           variant="ghost"
                           size="sm"
-                          className="h-8 w-8 p-0 text-slate-500 hover:text-blue-600"
+                          onClick={() => setDeleteConfirmId(bill._id)}
+                          className="h-8 w-8 p-0 text-slate-500 hover:text-rose-600"
                         >
-                          <Edit2 className="w-4 h-4" />
+                          <Trash2 className="w-4 h-4" />
                         </Button>
-                      </Link>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => setDeleteConfirmId(bill._id)}
-                        className="h-8 w-8 p-0 text-slate-500 hover:text-rose-600"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </Button>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </>
       )}
 
       {/* Delete Confirmation Modal */}

@@ -203,7 +203,7 @@ export function BillForm({ initialData, isEdit = false }: BillFormProps) {
 
       <form
         onSubmit={handleSubmit(onSubmit)}
-        className="bg-white rounded-xl border border-slate-200 p-6 shadow-2xs space-y-6"
+        className="bg-white rounded-xl border border-slate-200 p-4 sm:p-6 shadow-2xs space-y-6"
       >
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {/* Bill Date */}
@@ -383,18 +383,19 @@ export function BillForm({ initialData, isEdit = false }: BillFormProps) {
           />
         </div>
 
-        <div className="flex items-center justify-end space-x-3 pt-4 border-t border-slate-100">
+        <div className="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-2.5 sm:gap-3 pt-4 border-t border-slate-100">
           <Button
             type="button"
             variant="outline"
             onClick={() => router.push('/bills')}
             disabled={isSubmitting}
+            className="w-full sm:w-auto"
           >
             Cancel
           </Button>
           <Button
             type="submit"
-            className="bg-blue-600 hover:bg-blue-700 text-white font-medium"
+            className="bg-blue-600 hover:bg-blue-700 text-white font-medium w-full sm:w-auto"
             disabled={isSubmitting}
           >
             {isSubmitting ? (
