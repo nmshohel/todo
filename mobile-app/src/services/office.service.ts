@@ -27,3 +27,4 @@ export const officeService = {
     await apiClient.delete(`/offices/${id}`);
   },
 };
+

@@ -114,3 +114,4 @@ export interface ApiResponse<T = unknown> {
   data?: T;
   errors?: Array<{ field?: string; message: string }>;
 }
+

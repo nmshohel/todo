@@ -12,3 +12,4 @@ export function formatDate(dateString: string | Date | undefined): string {
 export function toInputDate(date: Date = new Date()): string {
   return date.toISOString().split('T')[0];
 }
+

@@ -254,3 +254,4 @@ const styles = StyleSheet.create({
     color: '#e11d48',
   },
 });
+

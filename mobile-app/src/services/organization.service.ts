@@ -27,3 +27,4 @@ export const organizationService = {
     await apiClient.delete(`/organizations/${id}`);
   },
 };
+

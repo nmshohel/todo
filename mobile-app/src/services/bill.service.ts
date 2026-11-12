@@ -71,3 +71,4 @@ export const billService = {
     await apiClient.delete(`/bills/${id}`);
   },
 };
+
