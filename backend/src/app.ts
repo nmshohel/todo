@@ -7,6 +7,8 @@ import { authRoutes } from './modules/auth/auth.route.js';
 import { todoRoutes } from './modules/todo/todo.route.js';
 import { officeRoutes } from './modules/office/office.route.js';
 import { organizationRoutes } from './modules/organization/organization.route.js';
+import { billRoutes } from './modules/bill/bill.route.js';
+import { dashboardRoutes } from './modules/dashboard/dashboard.route.js';
 import { notFoundHandler } from './middlewares/not-found.middleware.js';
 import { errorHandler } from './middlewares/error.middleware.js';
 import { sendResponse } from './utils/response.js';
@@ -44,6 +46,8 @@ app.use('/api/v1/auth', authRoutes);
 app.use('/api/v1/todos', todoRoutes);
 app.use('/api/v1/offices', officeRoutes);
 app.use('/api/v1/organizations', organizationRoutes);
+app.use('/api/v1/bills', billRoutes);
+app.use('/api/v1/dashboard', dashboardRoutes);
 
 // 404 Route Not Found Handler
 app.use(notFoundHandler);
