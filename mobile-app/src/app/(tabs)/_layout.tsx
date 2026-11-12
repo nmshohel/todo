@@ -1,22 +1,27 @@
 import React from 'react';
 import { Tabs } from 'expo-router';
 import { Platform } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LayoutDashboard, Receipt, CheckSquare, Menu } from 'lucide-react-native';
 
 export default function TabsLayout() {
+  const insets = useSafeAreaInsets();
+
   return (
     <Tabs
       screenOptions={{
         headerShown: false,
+        tabBarPosition: 'top',
         tabBarActiveTintColor: '#2563eb',
         tabBarInactiveTintColor: '#64748b',
         tabBarStyle: {
           backgroundColor: '#ffffff',
-          borderTopColor: '#e2e8f0',
-          borderTopWidth: 1,
-          height: Platform.OS === 'ios' ? 84 : 64,
-          paddingBottom: Platform.OS === 'ios' ? 26 : 10,
-          paddingTop: 8,
+          borderBottomColor: '#e2e8f0',
+          borderBottomWidth: 1,
+          borderTopWidth: 0,
+          paddingTop: Math.max(insets.top, Platform.OS === 'ios' ? 44 : 12),
+          height: Math.max(insets.top, Platform.OS === 'ios' ? 44 : 12) + 54,
+          paddingBottom: 6,
         },
         tabBarLabelStyle: {
           fontSize: 11,

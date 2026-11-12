@@ -197,7 +197,7 @@ export default function BillsScreen() {
     (orgFilter !== 'ALL' ? 1 : 0);
 
   return (
-    <SafeAreaView style={styles.safeArea}>
+    <SafeAreaView style={styles.safeArea} edges={['bottom', 'left', 'right']}>
       {/* Header */}
       <View style={styles.header}>
         <View>

@@ -167,7 +167,7 @@ export default function TodosScreen() {
   ];
 
   return (
-    <SafeAreaView style={styles.safeArea}>
+    <SafeAreaView style={styles.safeArea} edges={['bottom', 'left', 'right']}>
       {/* Top Header */}
       <View style={styles.header}>
         <View>

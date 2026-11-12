@@ -43,7 +43,7 @@ export default function MoreScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.safeArea}>
+    <SafeAreaView style={styles.safeArea} edges={['bottom', 'left', 'right']}>
       <ScrollView contentContainerStyle={styles.scrollContent}>
         {/* Header */}
         <Text style={styles.screenTitle}>Settings & Options</Text>
