@@ -58,3 +58,4 @@ export type CreateBillInput = z.infer<typeof createBillSchema>;
 export type UpdateBillInput = z.infer<typeof updateBillSchema>;
 export type UpdateBillStatusInput = z.infer<typeof updateBillStatusSchema>;
 export type BillQueryInput = z.infer<typeof billQuerySchema>;
+

@@ -90,3 +90,4 @@ export const getBillStats = asyncHandler(async (req: Request, res: Response) => 
     data: stats,
   });
 });
+

@@ -44,3 +44,4 @@ organizationSchema.pre('validate', function () {
 });
 
 export const Organization = model<IOrganization>('Organization', organizationSchema);
+

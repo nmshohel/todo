@@ -23,3 +23,4 @@ router.post('/logout', logout);
 router.get('/me', authMiddleware, getMe);
 
 export const authRoutes = router;
+

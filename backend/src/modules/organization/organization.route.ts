@@ -31,3 +31,4 @@ router.patch(
 router.delete('/:id', deleteOrganization);
 
 export const organizationRoutes = router;
+

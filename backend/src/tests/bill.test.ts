@@ -184,3 +184,4 @@ runBillTests().catch((err) => {
   console.error('❌ Bill test suite error:', err);
   process.exit(1);
 });
+

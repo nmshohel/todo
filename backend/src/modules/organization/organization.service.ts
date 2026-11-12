@@ -90,3 +90,4 @@ export class OrganizationService {
     await Organization.deleteOne({ _id: organizationId, createdBy: userId });
   }
 }
+

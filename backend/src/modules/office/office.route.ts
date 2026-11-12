@@ -23,3 +23,4 @@ router.patch('/:id', validateRequest({ body: updateOfficeSchema }), updateOffice
 router.delete('/:id', deleteOffice);
 
 export const officeRoutes = router;
+

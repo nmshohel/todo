@@ -134,3 +134,4 @@ runOrganizationTests().catch((err) => {
   console.error('❌ Organization test suite error:', err);
   process.exit(1);
 });
+

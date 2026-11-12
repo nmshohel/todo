@@ -47,3 +47,4 @@ const todoSchema = new Schema<ITodo>(
 todoSchema.index({ createdBy: 1, createdAt: -1 });
 
 export const Todo = model<ITodo>('Todo', todoSchema);
+

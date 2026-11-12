@@ -52,3 +52,4 @@ export const deleteOrganization = asyncHandler(async (req: Request, res: Respons
     message: 'Organization deleted successfully',
   });
 });
+

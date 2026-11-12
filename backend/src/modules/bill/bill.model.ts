@@ -85,3 +85,4 @@ billSchema.index({ createdBy: 1, status: 1, date: -1 });
 billSchema.index({ createdBy: 1, office: 1, date: -1 });
 
 export const Bill = model<IBill>('Bill', billSchema);
+

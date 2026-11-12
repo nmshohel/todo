@@ -18,3 +18,4 @@ export const updateOfficeSchema = z.object({
 
 export type CreateOfficeInput = z.infer<typeof createOfficeSchema>;
 export type UpdateOfficeInput = z.infer<typeof updateOfficeSchema>;
+

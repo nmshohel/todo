@@ -35,3 +35,4 @@ router.patch(
 router.delete('/:id', deleteBill);
 
 export const billRoutes = router;
+

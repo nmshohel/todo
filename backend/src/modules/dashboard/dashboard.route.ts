@@ -10,3 +10,4 @@ router.use(authMiddleware);
 router.get('/summary', getDashboardSummary);
 
 export const dashboardRoutes = router;
+
