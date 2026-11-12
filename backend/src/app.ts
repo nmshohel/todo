@@ -4,6 +4,7 @@ import helmet from 'helmet';
 import cookieParser from 'cookie-parser';
 import { ENV } from './config/env.js';
 import { authRoutes } from './modules/auth/auth.route.js';
+import { todoRoutes } from './modules/todo/todo.route.js';
 import { notFoundHandler } from './middlewares/not-found.middleware.js';
 import { errorHandler } from './middlewares/error.middleware.js';
 import { sendResponse } from './utils/response.js';
@@ -38,6 +39,7 @@ app.get('/api/v1/health', (req: Request, res: Response) => {
 
 // Mount Modules under /api/v1
 app.use('/api/v1/auth', authRoutes);
+app.use('/api/v1/todos', todoRoutes);
 
 // 404 Route Not Found Handler
 app.use(notFoundHandler);

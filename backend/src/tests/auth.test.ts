@@ -36,8 +36,9 @@ async function runAuthTests() {
     }
 
     // Extract auth cookie from header
-    const cookies = registerRes.headers['set-cookie'];
-    if (!cookies || !cookies.some((c: string) => c.includes('token='))) {
+    const rawCookies = registerRes.headers['set-cookie'];
+    const cookies: string[] = Array.isArray(rawCookies) ? rawCookies : [rawCookies].filter(Boolean) as string[];
+    if (!cookies.some((c: string) => c.includes('token='))) {
       throw new Error('Auth token cookie not found in register response');
     }
     const tokenCookie = cookies.find((c: string) => c.startsWith('token='));
