@@ -664,7 +664,7 @@ Deliverables:
 | :--- | :--- | :---: |
 | **01** | Repository & Project Setup | ✅ Completed |
 | **02** | Backend Foundation, MongoDB & Error Handling | ✅ Completed |
-| **03** | User Model & Authentication (HTTP-Only Cookie) | ⬜ Pending |
+| **03** | User Model & Authentication (HTTP-Only Cookie) | ✅ Completed |
 | **04** | Todo Backend Module (CRUD + Ownership) | ⬜ Pending |
 | **05** | Office Backend Module (Unique Normalization + Protected Delete) | ⬜ Pending |
 | **06** | Organization Backend Module | ⬜ Pending |

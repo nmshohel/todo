@@ -30,3 +30,4 @@ export const disconnectDatabase = async (): Promise<void> => {
     console.error('[database]: Error during MongoDB disconnect:', error);
   }
 };
+

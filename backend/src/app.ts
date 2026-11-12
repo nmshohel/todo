@@ -1,7 +1,9 @@
 import express, { Application, Request, Response } from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
+import cookieParser from 'cookie-parser';
 import { ENV } from './config/env.js';
+import { authRoutes } from './modules/auth/auth.route.js';
 import { notFoundHandler } from './middlewares/not-found.middleware.js';
 import { errorHandler } from './middlewares/error.middleware.js';
 import { sendResponse } from './utils/response.js';
@@ -18,6 +20,7 @@ app.use(
 );
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+app.use(cookieParser());
 
 // Health Check Endpoint
 app.get('/api/v1/health', (req: Request, res: Response) => {
@@ -32,6 +35,9 @@ app.get('/api/v1/health', (req: Request, res: Response) => {
     },
   });
 });
+
+// Mount Modules under /api/v1
+app.use('/api/v1/auth', authRoutes);
 
 // 404 Route Not Found Handler
 app.use(notFoundHandler);

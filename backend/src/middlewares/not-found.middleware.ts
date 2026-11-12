@@ -8,3 +8,4 @@ export const notFoundHandler = (
 ): void => {
   next(new ApiError(404, `Route ${req.originalUrl} not found`));
 };
+

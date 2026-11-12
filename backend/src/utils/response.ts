@@ -26,3 +26,4 @@ export const sendResponse = <T>(
     ...(meta !== undefined && { meta }),
   });
 };
+
