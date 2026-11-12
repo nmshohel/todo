@@ -1,8 +1,8 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import {
   LayoutDashboard,
   CheckSquare,
@@ -13,9 +13,11 @@ import {
   Menu,
   X,
   User as UserIcon,
+  Loader2,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
+import { useAuth } from '@/context/auth-context';
 
 interface NavItem {
   name: string;
@@ -37,22 +39,42 @@ export default function DashboardLayout({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
+  const router = useRouter();
+  const { user, isLoading, isAuthenticated, logout } = useAuth();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  // Active page title helper
+  useEffect(() => {
+    if (!isLoading && !isAuthenticated) {
+      router.push('/login');
+    }
+  }, [isLoading, isAuthenticated, router]);
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-slate-50 flex flex-col items-center justify-center p-4">
+        <Loader2 className="w-8 h-8 animate-spin text-blue-600 mb-3" />
+        <p className="text-sm font-medium text-slate-500">Loading your workspace...</p>
+      </div>
+    );
+  }
+
+  if (!isAuthenticated) {
+    return null;
+  }
+
   const activeNavItem = navItems.find((item) => pathname.startsWith(item.href));
   const pageTitle = activeNavItem ? activeNavItem.name : 'Dashboard';
 
   return (
     <div className="min-h-screen bg-slate-50 flex">
       {/* Desktop Sidebar */}
-      <aside className="hidden md:flex flex-col w-64 bg-slate-900 text-slate-100 border-r border-slate-800">
+      <aside className="hidden md:flex flex-col w-64 bg-slate-900 text-slate-100 border-r border-slate-800 shrink-0">
         <div className="p-6 border-b border-slate-800 flex items-center space-x-3">
           <div className="w-8 h-8 rounded-lg bg-blue-600 flex items-center justify-center font-bold text-white shadow-sm">
             TB
           </div>
           <div>
-            <h1 className="font-semibold text-sm leading-tight text-white">Todo & Bill</h1>
+            <h1 className="font-semibold text-sm leading-tight text-white">Todo &amp; Bill</h1>
             <p className="text-xs text-slate-400">Management System</p>
           </div>
         </div>
@@ -81,8 +103,13 @@ export default function DashboardLayout({
 
         <div className="p-4 border-t border-slate-800">
           <div className="flex items-center space-x-3 px-3 py-2 text-slate-300 text-xs">
-            <UserIcon className="w-4 h-4 text-slate-400" />
-            <span className="truncate font-medium">Logged in User</span>
+            <div className="w-7 h-7 rounded-full bg-slate-800 flex items-center justify-center text-blue-400">
+              <UserIcon className="w-4 h-4" />
+            </div>
+            <div className="truncate">
+              <p className="font-medium text-white truncate">{user?.name}</p>
+              <p className="text-slate-400 text-[11px] truncate">{user?.email}</p>
+            </div>
           </div>
         </div>
       </aside>
@@ -108,7 +135,7 @@ export default function DashboardLayout({
               TB
             </div>
             <div>
-              <h1 className="font-semibold text-sm leading-tight text-white">Todo & Bill</h1>
+              <h1 className="font-semibold text-sm leading-tight text-white">Todo &amp; Bill</h1>
               <p className="text-xs text-slate-400">Management System</p>
             </div>
           </div>
@@ -142,6 +169,18 @@ export default function DashboardLayout({
             );
           })}
         </nav>
+
+        <div className="p-4 border-t border-slate-800">
+          <div className="flex items-center space-x-3 px-3 py-2 text-slate-300 text-xs">
+            <div className="w-7 h-7 rounded-full bg-slate-800 flex items-center justify-center text-blue-400">
+              <UserIcon className="w-4 h-4" />
+            </div>
+            <div className="truncate">
+              <p className="font-medium text-white truncate">{user?.name}</p>
+              <p className="text-slate-400 text-[11px] truncate">{user?.email}</p>
+            </div>
+          </div>
+        </div>
       </aside>
 
       {/* Main Content Area */}
@@ -159,13 +198,15 @@ export default function DashboardLayout({
           </div>
 
           <div className="flex items-center space-x-3">
+            <div className="hidden sm:flex flex-col text-right mr-1">
+              <span className="text-xs font-semibold text-slate-800">{user?.name}</span>
+              <span className="text-[11px] text-slate-400">{user?.email}</span>
+            </div>
             <Button
               variant="outline"
               size="sm"
               className="text-slate-600 hover:text-rose-600 hover:border-rose-200"
-              onClick={() => {
-                window.location.href = '/login';
-              }}
+              onClick={logout}
             >
               <LogOut className="w-4 h-4 mr-1.5" />
               <span>Logout</span>
@@ -181,4 +222,3 @@ export default function DashboardLayout({
     </div>
   );
 }
-
