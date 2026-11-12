@@ -24,13 +24,16 @@ export interface UpdateBillPayload {
 }
 
 export const billService = {
-  async getBills(
-    params?: BillQueryParams
-  ): Promise<{ bills: Bill[]; pagination: any }> {
-    const res = await apiClient.get<
-      ApiResponse<{ bills: Bill[]; pagination: any }>
-    >('/bills', { params });
-    return res.data.data || { bills: [], pagination: {} };
+  async getBills(params?: BillQueryParams): Promise<Bill[]> {
+    const res = await apiClient.get<ApiResponse<any>>('/bills', { params });
+    const data = res.data.data;
+    if (Array.isArray(data)) {
+      return data;
+    }
+    if (data && Array.isArray(data.bills)) {
+      return data.bills;
+    }
+    return [];
   },
 
   async getBillById(id: string): Promise<Bill> {
@@ -71,4 +74,3 @@ export const billService = {
     await apiClient.delete(`/bills/${id}`);
   },
 };
-

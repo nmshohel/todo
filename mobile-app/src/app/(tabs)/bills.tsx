@@ -83,10 +83,11 @@ export default function BillsScreen() {
       if (orgFilter !== 'ALL') params.organization = orgFilter;
       if (search.trim()) params.search = search.trim();
 
-      const data = await billService.getBills(params);
-      setBills(data.bills);
+      const items = await billService.getBills(params);
+      setBills(Array.isArray(items) ? items : []);
     } catch (err: unknown) {
       console.error('Failed to load bills', err);
+      setBills([]);
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -114,7 +115,9 @@ export default function BillsScreen() {
         newStatus
       );
       setBills((prev) =>
-        prev.map((b) => (b._id === updated._id ? updated : b))
+        Array.isArray(prev)
+          ? prev.map((b) => (b._id === updated._id ? updated : b))
+          : []
       );
       setStatusModalVisible(false);
       setSelectedBillForStatus(null);
@@ -139,7 +142,9 @@ export default function BillsScreen() {
           onPress: async () => {
             try {
               await billService.deleteBill(id);
-              setBills((prev) => prev.filter((b) => b._id !== id));
+              setBills((prev) =>
+                Array.isArray(prev) ? prev.filter((b) => b._id !== id) : []
+              );
             } catch {
               Alert.alert('Error', 'Failed to delete bill');
             }

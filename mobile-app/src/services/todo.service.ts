@@ -14,11 +14,18 @@ export interface UpdateTodoPayload {
 }
 
 export const todoService = {
-  async getTodos(params?: TodoQueryParams): Promise<{ todos: Todo[]; pagination: any }> {
-    const res = await apiClient.get<ApiResponse<{ todos: Todo[]; pagination: any }>>('/todos', {
+  async getTodos(params?: TodoQueryParams): Promise<Todo[]> {
+    const res = await apiClient.get<ApiResponse<any>>('/todos', {
       params,
     });
-    return res.data.data || { todos: [], pagination: {} };
+    const data = res.data.data;
+    if (Array.isArray(data)) {
+      return data;
+    }
+    if (data && Array.isArray(data.todos)) {
+      return data.todos;
+    }
+    return [];
   },
 
   async createTodo(data: CreateTodoPayload): Promise<Todo> {
@@ -49,4 +56,3 @@ export const todoService = {
     await apiClient.delete(`/todos/${id}`);
   },
 };
-

@@ -47,10 +47,11 @@ export default function TodosScreen() {
       if (statusFilter !== 'ALL') params.status = statusFilter as TodoStatus;
       if (search.trim()) params.search = search.trim();
 
-      const data = await todoService.getTodos(params);
-      setTodos(data.todos);
+      const items = await todoService.getTodos(params);
+      setTodos(Array.isArray(items) ? items : []);
     } catch (err: unknown) {
       console.error('Failed to load todos', err);
+      setTodos([]);
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -100,7 +101,9 @@ export default function TodosScreen() {
           status: formStatus,
         });
         setTodos((prev) =>
-          prev.map((t) => (t._id === updated._id ? updated : t))
+          Array.isArray(prev)
+            ? prev.map((t) => (t._id === updated._id ? updated : t))
+            : [updated]
         );
       } else {
         const created = await todoService.createTodo({
@@ -108,7 +111,7 @@ export default function TodosScreen() {
           description: formDescription.trim() || undefined,
           status: formStatus,
         });
-        setTodos((prev) => [created, ...prev]);
+        setTodos((prev) => [created, ...(Array.isArray(prev) ? prev : [])]);
       }
       setModalVisible(false);
     } catch (err: unknown) {
@@ -130,7 +133,9 @@ export default function TodosScreen() {
     try {
       const updated = await todoService.updateTodoStatus(todo._id, nextStatus);
       setTodos((prev) =>
-        prev.map((t) => (t._id === updated._id ? updated : t))
+        Array.isArray(prev)
+          ? prev.map((t) => (t._id === updated._id ? updated : t))
+          : []
       );
     } catch {
       Alert.alert('Error', 'Failed to update status');
@@ -149,7 +154,9 @@ export default function TodosScreen() {
           onPress: async () => {
             try {
               await todoService.deleteTodo(id);
-              setTodos((prev) => prev.filter((t) => t._id !== id));
+              setTodos((prev) =>
+                Array.isArray(prev) ? prev.filter((t) => t._id !== id) : []
+              );
             } catch {
               Alert.alert('Error', 'Failed to delete todo');
             }
