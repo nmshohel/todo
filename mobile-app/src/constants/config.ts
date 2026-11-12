@@ -40,6 +40,6 @@ export const APP_CONFIG = {
   APP_NAME: 'Todo & Bill Management',
   API_BASE_URL,
   TIMEOUT_MS: 15000,
-  TOKEN_KEY: '@todo_bill_auth_token',
-  USER_KEY: '@todo_bill_auth_user',
+  TOKEN_KEY: 'todo_bill_auth_token',
+  USER_KEY: 'todo_bill_auth_user',
 };

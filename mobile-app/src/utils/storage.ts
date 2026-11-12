@@ -1,38 +1,91 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import * as SecureStore from 'expo-secure-store';
+import { Platform } from 'react-native';
 import { APP_CONFIG } from '@/constants/config';
 import { User } from '@/types';
 
+// In-memory fallback map
+const memoryStore = new Map<string, string>();
+
+async function setItem(key: string, value: string): Promise<void> {
+  if (Platform.OS === 'web') {
+    try {
+      if (typeof window !== 'undefined' && window.localStorage) {
+        window.localStorage.setItem(key, value);
+        return;
+      }
+    } catch {
+      // Fallback
+    }
+    memoryStore.set(key, value);
+    return;
+  }
+
+  try {
+    await SecureStore.setItemAsync(key, value);
+  } catch {
+    memoryStore.set(key, value);
+  }
+}
+
+async function getItem(key: string): Promise<string | null> {
+  if (Platform.OS === 'web') {
+    try {
+      if (typeof window !== 'undefined' && window.localStorage) {
+        return window.localStorage.getItem(key);
+      }
+    } catch {
+      // Fallback
+    }
+    return memoryStore.get(key) || null;
+  }
+
+  try {
+    const val = await SecureStore.getItemAsync(key);
+    return val !== null ? val : memoryStore.get(key) || null;
+  } catch {
+    return memoryStore.get(key) || null;
+  }
+}
+
+async function deleteItem(key: string): Promise<void> {
+  if (Platform.OS === 'web') {
+    try {
+      if (typeof window !== 'undefined' && window.localStorage) {
+        window.localStorage.removeItem(key);
+      }
+    } catch {
+      // Fallback
+    }
+    memoryStore.delete(key);
+    return;
+  }
+
+  try {
+    await SecureStore.deleteItemAsync(key);
+  } catch {
+    memoryStore.delete(key);
+  }
+}
+
 /**
- * Token and Auth session storage for React Native
+ * Robust token and auth storage using Expo SecureStore with memory fallback
  */
 export const storage = {
   async getToken(): Promise<string | null> {
-    try {
-      return await AsyncStorage.getItem(APP_CONFIG.TOKEN_KEY);
-    } catch {
-      return null;
-    }
+    return getItem(APP_CONFIG.TOKEN_KEY);
   },
 
   async setToken(token: string): Promise<void> {
-    try {
-      await AsyncStorage.setItem(APP_CONFIG.TOKEN_KEY, token);
-    } catch (error) {
-      console.error('Failed to save token to storage', error);
-    }
+    await setItem(APP_CONFIG.TOKEN_KEY, token);
   },
 
   async removeToken(): Promise<void> {
-    try {
-      await AsyncStorage.removeItem(APP_CONFIG.TOKEN_KEY);
-    } catch (error) {
-      console.error('Failed to remove token from storage', error);
-    }
+    await deleteItem(APP_CONFIG.TOKEN_KEY);
   },
 
   async getUser(): Promise<User | null> {
     try {
-      const json = await AsyncStorage.getItem(APP_CONFIG.USER_KEY);
+      const json = await getItem(APP_CONFIG.USER_KEY);
       return json ? (JSON.parse(json) as User) : null;
     } catch {
       return null;
@@ -40,21 +93,13 @@ export const storage = {
   },
 
   async setUser(user: User): Promise<void> {
-    try {
-      await AsyncStorage.setItem(APP_CONFIG.USER_KEY, JSON.stringify(user));
-    } catch (error) {
-      console.error('Failed to save user profile', error);
-    }
+    await setItem(APP_CONFIG.USER_KEY, JSON.stringify(user));
   },
 
   async clearAuth(): Promise<void> {
-    try {
-      await Promise.all([
-        AsyncStorage.removeItem(APP_CONFIG.TOKEN_KEY),
-        AsyncStorage.removeItem(APP_CONFIG.USER_KEY),
-      ]);
-    } catch (error) {
-      console.error('Failed to clear auth session', error);
-    }
+    await Promise.all([
+      deleteItem(APP_CONFIG.TOKEN_KEY),
+      deleteItem(APP_CONFIG.USER_KEY),
+    ]);
   },
 };
