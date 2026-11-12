@@ -20,7 +20,10 @@ export const register = asyncHandler(async (req: Request, res: Response) => {
     statusCode: 201,
     success: true,
     message: 'User registered successfully',
-    data: user,
+    data: {
+      ...user.toObject(),
+      token,
+    },
   });
 });
 
@@ -33,7 +36,10 @@ export const login = asyncHandler(async (req: Request, res: Response) => {
     statusCode: 200,
     success: true,
     message: 'Logged in successfully',
-    data: user,
+    data: {
+      ...user.toObject(),
+      token,
+    },
   });
 });
 
