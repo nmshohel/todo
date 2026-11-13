@@ -29,9 +29,8 @@ const getDevApiBaseUrl = (): string => {
     }
   }
 
-  // 4. Fallback to PC Wi-Fi LAN IP
-  const DEFAULT_LAN_IP = '192.168.0.102';
-  return `http://${DEFAULT_LAN_IP}:5000/api/v1`;
+  // 4. Default to live Vercel production API
+  return 'https://backend-brown-ten-12.vercel.app/api/v1';
 };
 
 export const API_BASE_URL = getDevApiBaseUrl();

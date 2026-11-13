@@ -44,6 +44,13 @@ app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
 
 // Health Check Endpoint
+app.get('/', (req: Request, res: Response) => {
+  res.json({
+    success: true,
+    message: 'Todo & Bill Management Backend API is running on Vercel',
+  });
+});
+
 app.get('/api/v1/health', (req: Request, res: Response) => {
   sendResponse(res, {
     statusCode: 200,
