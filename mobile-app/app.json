@@ -38,6 +38,9 @@
     "experiments": {
       "typedRoutes": false,
       "reactCompiler": true
+    },
+    "extra": {
+      "apiUrl": "https://backend-brown-ten-12.vercel.app/api/v1"
     }
   }
 }

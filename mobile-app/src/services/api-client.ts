@@ -49,7 +49,7 @@ apiClient.interceptors.response.use(
 
     if (!message) {
       if (error.code === 'ERR_NETWORK' || error.message?.includes('Network Error')) {
-        message = `Network Error: Cannot connect to server at ${API_BASE_URL}. Ensure your phone and PC are on the same Wi-Fi.`;
+        message = `Network Error: Cannot connect to server at ${API_BASE_URL}. Please check your internet connection.`;
       } else {
         message = error.message || 'An unexpected error occurred.';
       }
