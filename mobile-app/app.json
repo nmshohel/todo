@@ -41,7 +41,16 @@
       "reactCompiler": true
     },
     "extra": {
-      "apiUrl": "https://backend-brown-ten-12.vercel.app/api/v1"
-    }
+      "apiUrl": "https://backend-brown-ten-12.vercel.app/api/v1",
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "79b7350c-69f9-4647-9fd8-194efe5d25ba"
+      }
+    },
+    "owner": "nmshohel"
   }
 }
