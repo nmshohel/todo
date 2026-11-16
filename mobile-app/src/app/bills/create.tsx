@@ -178,7 +178,8 @@ export default function CreateBillScreen() {
   return (
     <SafeAreaView style={styles.safeArea}>
       <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        keyboardVerticalOffset={Platform.OS === 'ios' ? 10 : 0}
         style={styles.keyboardView}
       >
         {/* Top Header */}
@@ -196,6 +197,8 @@ export default function CreateBillScreen() {
         <ScrollView
           contentContainerStyle={styles.scrollContent}
           keyboardShouldPersistTaps="handled"
+          keyboardDismissMode="on-drag"
+          showsVerticalScrollIndicator={false}
         >
           <View style={styles.card}>
             {/* Bill Date */}
@@ -460,9 +463,13 @@ export default function CreateBillScreen() {
         visible={officeModalVisible}
         transparent
         animationType="fade"
+        statusBarTranslucent
         onRequestClose={() => setOfficeModalVisible(false)}
       >
-        <View style={styles.modalBackdrop}>
+        <KeyboardAvoidingView
+          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+          style={styles.modalBackdrop}
+        >
           <View style={styles.quickAddDialog}>
             <Text style={styles.dialogTitle}>Add New Office</Text>
             <TextInput
@@ -493,7 +500,7 @@ export default function CreateBillScreen() {
               </TouchableOpacity>
             </View>
           </View>
-        </View>
+        </KeyboardAvoidingView>
       </Modal>
 
       {/* Quick Add Org Modal */}
@@ -501,9 +508,13 @@ export default function CreateBillScreen() {
         visible={orgModalVisible}
         transparent
         animationType="fade"
+        statusBarTranslucent
         onRequestClose={() => setOrgModalVisible(false)}
       >
-        <View style={styles.modalBackdrop}>
+        <KeyboardAvoidingView
+          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+          style={styles.modalBackdrop}
+        >
           <View style={styles.quickAddDialog}>
             <Text style={styles.dialogTitle}>Add New Organization</Text>
             <TextInput
@@ -534,7 +545,7 @@ export default function CreateBillScreen() {
               </TouchableOpacity>
             </View>
           </View>
-        </View>
+        </KeyboardAvoidingView>
       </Modal>
     </SafeAreaView>
   );
@@ -566,7 +577,7 @@ const styles = StyleSheet.create({
   },
   scrollContent: {
     padding: 16,
-    paddingBottom: 32,
+    paddingBottom: 220,
   },
   card: {
     backgroundColor: '#ffffff',
