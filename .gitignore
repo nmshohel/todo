@@ -9,10 +9,14 @@ coverage/
 # Next.js
 frontend/.next/
 frontend/out/
+todo-frontend/.next/
+todo-frontend/out/
 
 # Production build outputs
 backend/dist/
 frontend/build/
+todo-backend/dist/
+todo-frontend/build/
 
 # Environment files
 .env
@@ -23,6 +27,9 @@ frontend/build/
 backend/.env
 frontend/.env
 frontend/.env.local
+todo-backend/.env
+todo-frontend/.env
+todo-frontend/.env.local
 
 # Debug logs
 npm-debug.log*
