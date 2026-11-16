@@ -25,6 +25,32 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     let isMounted = true;
     async function loadUser() {
+      // Check if we have a saved token
+      if (typeof window !== 'undefined') {
+        const token = localStorage.getItem('token');
+        const savedUserStr = localStorage.getItem('user');
+
+        if (!token) {
+          if (isMounted) {
+            setUser(null);
+            setIsLoading(false);
+          }
+          return;
+        }
+
+        // Fast hydration: immediately show user while validating token
+        if (savedUserStr) {
+          try {
+            const savedUser = JSON.parse(savedUserStr);
+            if (isMounted) {
+              setUser(savedUser);
+            }
+          } catch {
+            // ignore
+          }
+        }
+      }
+
       try {
         const currentUser = await authService.getMe();
         if (isMounted) {
@@ -33,6 +59,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       } catch {
         if (isMounted) {
           setUser(null);
+          if (typeof window !== 'undefined') {
+            localStorage.removeItem('token');
+            localStorage.removeItem('user');
+          }
         }
       } finally {
         if (isMounted) {
