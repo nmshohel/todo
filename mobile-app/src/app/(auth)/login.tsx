@@ -59,11 +59,11 @@ export default function LoginScreen() {
           {/* Header & Logo */}
           <View style={styles.header}>
             <View style={styles.logoBadge}>
-              <Text style={styles.logoText}>TB</Text>
+              <Text style={styles.logoText}>MT</Text>
             </View>
             <Text style={styles.title}>Welcome back</Text>
             <Text style={styles.subtitle}>
-              Sign in to your Todo & Bill Management account
+              Sign in to your MyTodo account
             </Text>
           </View>
 

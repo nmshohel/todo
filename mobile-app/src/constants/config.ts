@@ -25,7 +25,7 @@ const getApiBaseUrl = (): string => {
 export const API_BASE_URL = getApiBaseUrl();
 
 export const APP_CONFIG = {
-  APP_NAME: 'Todo & Bill Management',
+  APP_NAME: 'MyTodo',
   API_BASE_URL,
   TIMEOUT_MS: 15000,
   TOKEN_KEY: 'todo_bill_auth_token',

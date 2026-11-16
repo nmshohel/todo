@@ -74,11 +74,11 @@ export default function RegisterScreen() {
           {/* Header */}
           <View style={styles.header}>
             <View style={styles.logoBadge}>
-              <Text style={styles.logoText}>TB</Text>
+              <Text style={styles.logoText}>MT</Text>
             </View>
             <Text style={styles.title}>Create Account</Text>
             <Text style={styles.subtitle}>
-              Start tracking your tasks and financial bills
+              Join MyTodo to track your tasks and bills
             </Text>
           </View>
 
