@@ -49,9 +49,30 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       }
 
       setToken(savedToken);
-      const me = await authService.getMe();
-      setUser(me);
-      await storage.setUser(me);
+
+      // Fast hydration: restore user from storage immediately
+      const cachedUser = await storage.getUser();
+      if (cachedUser) {
+        setUser(cachedUser);
+      }
+
+      try {
+        const me = await authService.getMe();
+        setUser(me);
+        await storage.setUser(me);
+      } catch (err: unknown) {
+        // If 401 Unauthorized, clear session
+        if (
+          err &&
+          typeof err === 'object' &&
+          'message' in err &&
+          String((err as { message: string }).message).includes('401')
+        ) {
+          await storage.clearAuth();
+          setUser(null);
+          setToken(null);
+        }
+      }
     } catch {
       await storage.clearAuth();
       setUser(null);
