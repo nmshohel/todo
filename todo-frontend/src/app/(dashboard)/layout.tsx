@@ -7,9 +7,10 @@ import {
   LayoutDashboard,
   CheckSquare,
   Receipt,
+  Archive,
+  BookOpen,
   Building2,
   Briefcase,
-  LogOut,
   Menu,
   X,
   User as UserIcon,
@@ -29,6 +30,8 @@ const navItems: NavItem[] = [
   { name: 'Dashboard', href: '/dashboard', icon: LayoutDashboard },
   { name: 'Todos', href: '/todos', icon: CheckSquare },
   { name: 'Bills', href: '/bills', icon: Receipt },
+  { name: 'Archive Bills', href: '/archive-bills', icon: Archive },
+  { name: 'Ledger', href: '/ledger', icon: BookOpen },
   { name: 'Offices', href: '/offices', icon: Building2 },
   { name: 'Organizations', href: '/organizations', icon: Briefcase },
 ];
@@ -186,7 +189,7 @@ export default function DashboardLayout({
       {/* Main Content Area */}
       <div className="flex-1 flex flex-col min-w-0">
         {/* Top Header */}
-        <header className="h-16 bg-white border-b border-slate-200 flex items-center justify-between px-3.5 sm:px-6 sticky top-0 z-30 shadow-xs">
+        <header className="h-12 bg-white border-b border-slate-200 flex items-center justify-between px-3 sm:px-4 sticky top-0 z-30 shadow-xs">
           <div className="flex items-center space-x-3 sm:space-x-4">
             <button
               onClick={() => setMobileMenuOpen(true)}
@@ -206,17 +209,16 @@ export default function DashboardLayout({
             <Button
               variant="outline"
               size="sm"
-              className="text-slate-600 hover:text-rose-600 hover:border-rose-200 px-2.5 sm:px-3 text-xs sm:text-sm"
+              className="h-8 text-slate-600 hover:text-rose-600 hover:border-rose-200 px-2.5 text-xs font-medium"
               onClick={logout}
             >
-              <LogOut className="w-3.5 h-3.5 sm:w-4 sm:h-4 mr-1 sm:mr-1.5" />
-              <span className="hidden xs:inline">Logout</span>
+              Logout
             </Button>
           </div>
         </header>
 
         {/* Page Content */}
-        <main className="flex-1 p-3.5 sm:p-6 overflow-y-auto max-w-7xl w-full mx-auto">
+        <main className="flex-1 p-2.5 sm:p-3.5 overflow-y-auto max-w-7xl w-full mx-auto">
           {children}
         </main>
       </div>

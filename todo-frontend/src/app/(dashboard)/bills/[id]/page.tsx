@@ -74,6 +74,6 @@ export default function BillDetailPage() {
     );
   }
 
-  return <BillForm initialData={bill} isEdit={true} />;
+  return <BillForm key={bill._id} initialData={bill} isEdit={true} />;
 }
 

@@ -1,13 +1,26 @@
 import { apiClient } from '@/lib/api-client';
-import { Bill, BillStatus, ApiResponse } from '@/types';
+import { Bill, BillStatus, ApiResponse, OrganizationLedger } from '@/types';
 
 export interface BillQueryParams {
   status?: BillStatus;
   office?: string;
   organization?: string;
+  archived?: 'true' | 'false' | 'all';
   startDate?: string;
   endDate?: string;
   search?: string;
+  page?: number;
+  limit?: number;
+}
+
+export interface LedgerQueryParams {
+  organization?: string;
+  office?: string;
+  status?: BillStatus;
+  startDate?: string;
+  endDate?: string;
+  search?: string;
+  includeArchived?: 'true' | 'false';
   page?: number;
   limit?: number;
 }
@@ -18,6 +31,8 @@ export interface CreateBillPayload {
   userName: string;
   description: string;
   amount: number;
+  paidAmount?: number;
+  paidDate?: string | null;
   organization: string;
   status?: BillStatus;
   comments?: string;
@@ -29,6 +44,8 @@ export interface UpdateBillPayload {
   userName?: string;
   description?: string;
   amount?: number;
+  paidAmount?: number;
+  paidDate?: string | null;
   organization?: string;
   status?: BillStatus;
   comments?: string;
@@ -65,6 +82,26 @@ export const billService = {
     const res = await apiClient.patch<ApiResponse<Bill>>(`/bills/${id}/status`, {
       status,
     });
+    return res.data.data!;
+  },
+
+  async archiveBill(id: string): Promise<Bill> {
+    const res = await apiClient.patch<ApiResponse<Bill>>(`/bills/${id}/archive`);
+    return res.data.data!;
+  },
+
+  async unarchiveBill(id: string): Promise<Bill> {
+    const res = await apiClient.patch<ApiResponse<Bill>>(`/bills/${id}/unarchive`);
+    return res.data.data!;
+  },
+
+  async getOrganizationLedger(
+    params: LedgerQueryParams
+  ): Promise<OrganizationLedger> {
+    const res = await apiClient.get<ApiResponse<OrganizationLedger>>(
+      '/bills/ledger',
+      { params }
+    );
     return res.data.data!;
   },
 

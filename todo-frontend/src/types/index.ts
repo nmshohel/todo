@@ -52,15 +52,47 @@ export interface Bill {
   userName: string;
   description: string;
   amountPaisa: number;
+  paidAmountPaisa?: number;
+  paidDate?: string | null;
   organization: {
     _id: string;
     name: string;
   };
   status: BillStatus;
   comments?: string;
+  isArchived?: boolean;
+  archivedAt?: string | null;
   createdBy: string;
   createdAt: string;
   updatedAt: string;
+}
+
+export interface LedgerEntry extends Bill {
+  paidAmountPaisa: number;
+  duePaisa: number;
+}
+
+export interface OrganizationLedger {
+  organization: {
+    _id: string;
+    name: string;
+  } | null;
+  summary: {
+    totalBills: number;
+    totalBillAmountPaisa: number;
+    totalBillAmountBDT: number;
+    totalPaidAmountPaisa: number;
+    totalPaidAmountBDT: number;
+    totalDueAmountPaisa: number;
+    totalDueAmountBDT: number;
+  };
+  entries: LedgerEntry[];
+  meta?: {
+    page: number;
+    limit: number;
+    total: number;
+    totalPages: number;
+  };
 }
 
 export interface DashboardSummary {

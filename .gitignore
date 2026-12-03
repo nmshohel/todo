@@ -2,34 +2,44 @@
 node_modules/
 .pnp
 .pnp.js
+.yarn/install-state.gz
 
 # Testing
 coverage/
 
 # Next.js
-frontend/.next/
-frontend/out/
 todo-frontend/.next/
 todo-frontend/out/
+todo-frontend/next-env.d.ts
 
 # Production build outputs
-backend/dist/
-frontend/build/
 todo-backend/dist/
 todo-frontend/build/
+mobile-app/dist/
+mobile-app/web-build/
+mobile-app/.expo/
 
-# Environment files
+# TypeScript
+*.tsbuildinfo
+
+# Vercel
+.vercel/
+
+# Environment files (keep *.example and todo-frontend/.env.production tracked)
 .env
 .env.local
-.env.development.local
-.env.test.local
-.env.production.local
-backend/.env
-frontend/.env
-frontend/.env.local
+.env.*.local
 todo-backend/.env
+todo-backend/.env*.local
 todo-frontend/.env
-todo-frontend/.env.local
+todo-frontend/.env*.local
+mobile-app/.env
+mobile-app/.env*.local
+
+# Mobile build artifacts
+*.apk
+*.aab
+*.ipa
 
 # Debug logs
 npm-debug.log*
@@ -38,10 +48,8 @@ yarn-error.log*
 pnpm-debug.log*
 
 # OS and IDE files
-*.apk
 .DS_Store
 *.pem
 Thumbs.db
 .vscode/
 .idea/
-

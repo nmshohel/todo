@@ -70,6 +70,42 @@ export const updateBillStatus = asyncHandler(async (req: Request, res: Response)
   });
 });
 
+export const archiveBill = asyncHandler(async (req: Request, res: Response) => {
+  const bill = await BillService.archiveBill(req.user!.id, req.params.id);
+
+  sendResponse(res, {
+    statusCode: 200,
+    success: true,
+    message: 'Bill archived successfully',
+    data: bill,
+  });
+});
+
+export const unarchiveBill = asyncHandler(async (req: Request, res: Response) => {
+  const bill = await BillService.unarchiveBill(req.user!.id, req.params.id);
+
+  sendResponse(res, {
+    statusCode: 200,
+    success: true,
+    message: 'Bill restored from archive successfully',
+    data: bill,
+  });
+});
+
+export const getOrganizationLedger = asyncHandler(async (req: Request, res: Response) => {
+  const ledger = await BillService.getOrganizationLedger(
+    req.user!.id,
+    req.query as any
+  );
+
+  sendResponse(res, {
+    statusCode: 200,
+    success: true,
+    message: 'Organization ledger retrieved successfully',
+    data: ledger,
+  });
+});
+
 export const deleteBill = asyncHandler(async (req: Request, res: Response) => {
   await BillService.deleteBill(req.user!.id, req.params.id);
 
