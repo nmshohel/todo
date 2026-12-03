@@ -1,5 +1,13 @@
 import { apiClient } from './api-client';
-import { Bill, BillStatus, BillQueryParams, ApiResponse } from '@/types';
+import {
+  Bill,
+  BillStatus,
+  BillQueryParams,
+  LedgerQueryParams,
+  OrganizationLedger,
+  PaginationMeta,
+  ApiResponse,
+} from '@/types';
 
 export interface CreateBillPayload {
   date: string;
@@ -7,6 +15,8 @@ export interface CreateBillPayload {
   userName: string;
   description: string;
   amount: number;
+  paidAmount?: number;
+  paidDate?: string | null;
   organization: string;
   status: BillStatus;
   comments?: string;
@@ -18,22 +28,32 @@ export interface UpdateBillPayload {
   userName?: string;
   description?: string;
   amount?: number;
+  paidAmount?: number;
+  paidDate?: string | null;
   organization?: string;
   status?: BillStatus;
   comments?: string;
 }
 
 export const billService = {
-  async getBills(params?: BillQueryParams): Promise<Bill[]> {
-    const res = await apiClient.get<ApiResponse<any>>('/bills', { params });
+  async getBills(params?: BillQueryParams): Promise<{
+    bills: Bill[];
+    meta?: PaginationMeta;
+  }> {
+    const res = await apiClient.get<ApiResponse<Bill[] | { bills?: Bill[] }>>(
+      '/bills',
+      { params }
+    );
     const data = res.data.data;
-    if (Array.isArray(data)) {
-      return data;
-    }
-    if (data && Array.isArray(data.bills)) {
-      return data.bills;
-    }
-    return [];
+    const bills = Array.isArray(data)
+      ? data
+      : data && Array.isArray(data.bills)
+        ? data.bills
+        : [];
+    return {
+      bills,
+      meta: res.data.meta,
+    };
   },
 
   async getBillById(id: string): Promise<Bill> {
@@ -66,6 +86,37 @@ export const billService = {
     });
     if (!res.data.data) {
       throw new Error(res.data.message || 'Failed to update bill status');
+    }
+    return res.data.data;
+  },
+
+  async archiveBill(id: string): Promise<Bill> {
+    const res = await apiClient.patch<ApiResponse<Bill>>(`/bills/${id}/archive`);
+    if (!res.data.data) {
+      throw new Error(res.data.message || 'Failed to archive bill');
+    }
+    return res.data.data;
+  },
+
+  async unarchiveBill(id: string): Promise<Bill> {
+    const res = await apiClient.patch<ApiResponse<Bill>>(
+      `/bills/${id}/unarchive`
+    );
+    if (!res.data.data) {
+      throw new Error(res.data.message || 'Failed to restore bill');
+    }
+    return res.data.data;
+  },
+
+  async getOrganizationLedger(
+    params?: LedgerQueryParams
+  ): Promise<OrganizationLedger> {
+    const res = await apiClient.get<ApiResponse<OrganizationLedger>>(
+      '/bills/ledger',
+      { params }
+    );
+    if (!res.data.data) {
+      throw new Error(res.data.message || 'Failed to load organization ledger');
     }
     return res.data.data;
   },

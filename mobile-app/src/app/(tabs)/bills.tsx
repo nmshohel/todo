@@ -21,6 +21,10 @@ import {
   Briefcase,
   Edit2,
   Trash2,
+  Eye,
+  Archive,
+  ChevronLeft,
+  ChevronRight,
   CheckCircle2,
   Clock,
   Send,
@@ -34,6 +38,9 @@ import { officeService } from '@/services/office.service';
 import { organizationService } from '@/services/organization.service';
 import { Bill, BillStatus, Office, Organization } from '@/types';
 import { formatBDT, formatDate } from '@/utils/currency';
+import { BillDetailsModal } from '@/components/bill-details-modal';
+
+const ITEMS_PER_PAGE = 10;
 
 export default function BillsScreen() {
   const router = useRouter();
@@ -41,6 +48,9 @@ export default function BillsScreen() {
   const [bills, setBills] = useState<Bill[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [totalBills, setTotalBills] = useState(0);
+  const [totalPages, setTotalPages] = useState(1);
 
   // Filters
   const [search, setSearch] = useState('');
@@ -52,6 +62,9 @@ export default function BillsScreen() {
   const [offices, setOffices] = useState<Office[]>([]);
   const [organizations, setOrganizations] = useState<Organization[]>([]);
   const [filterModalVisible, setFilterModalVisible] = useState(false);
+
+  // Details modal
+  const [detailsBill, setDetailsBill] = useState<Bill | null>(null);
 
   // Quick Status Modal
   const [selectedBillForStatus, setSelectedBillForStatus] =
@@ -77,14 +90,20 @@ export default function BillsScreen() {
 
   const fetchBills = useCallback(async () => {
     try {
-      const params: any = {};
+      const params: any = {
+        archived: 'false',
+        page: currentPage,
+        limit: ITEMS_PER_PAGE,
+      };
       if (statusFilter !== 'ALL') params.status = statusFilter;
       if (officeFilter !== 'ALL') params.office = officeFilter;
       if (orgFilter !== 'ALL') params.organization = orgFilter;
       if (search.trim()) params.search = search.trim();
 
-      const items = await billService.getBills(params);
+      const { bills: items, meta } = await billService.getBills(params);
       setBills(Array.isArray(items) ? items : []);
+      setTotalBills(meta?.total ?? items.length);
+      setTotalPages(meta?.totalPages ?? 1);
     } catch (err: unknown) {
       console.error('Failed to load bills', err);
       setBills([]);
@@ -92,7 +111,7 @@ export default function BillsScreen() {
       setLoading(false);
       setRefreshing(false);
     }
-  }, [statusFilter, officeFilter, orgFilter, search]);
+  }, [currentPage, statusFilter, officeFilter, orgFilter, search]);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -130,6 +149,33 @@ export default function BillsScreen() {
     }
   };
 
+  const handleArchive = (bill: Bill) => {
+    Alert.alert(
+      'Archive Bill',
+      'Move this paid bill to Archive Bills? It will no longer appear in the active Bills list and can be viewed or restored from Archive Bills.',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Archive',
+          onPress: async () => {
+            try {
+              await billService.archiveBill(bill._id);
+              if (bills.length === 1 && currentPage > 1) {
+                setCurrentPage((prev) => prev - 1);
+              } else {
+                await fetchBills();
+              }
+            } catch (err: unknown) {
+              const msg =
+                err instanceof Error ? err.message : 'Failed to archive bill';
+              Alert.alert('Error', msg);
+            }
+          },
+        },
+      ]
+    );
+  };
+
   const handleDelete = (id: string) => {
     Alert.alert(
       'Delete Bill',
@@ -142,9 +188,11 @@ export default function BillsScreen() {
           onPress: async () => {
             try {
               await billService.deleteBill(id);
-              setBills((prev) =>
-                Array.isArray(prev) ? prev.filter((b) => b._id !== id) : []
-              );
+              if (bills.length === 1 && currentPage > 1) {
+                setCurrentPage((prev) => prev - 1);
+              } else {
+                await fetchBills();
+              }
             } catch {
               Alert.alert('Error', 'Failed to delete bill');
             }
@@ -228,10 +276,18 @@ export default function BillsScreen() {
             placeholder="Search by associate or desc..."
             placeholderTextColor="#94a3b8"
             value={search}
-            onChangeText={setSearch}
+            onChangeText={(text) => {
+              setSearch(text);
+              setCurrentPage(1);
+            }}
           />
           {search.length > 0 && (
-            <TouchableOpacity onPress={() => setSearch('')}>
+            <TouchableOpacity
+              onPress={() => {
+                setSearch('');
+                setCurrentPage(1);
+              }}
+            >
               <X size={16} color="#94a3b8" />
             </TouchableOpacity>
           )}
@@ -334,6 +390,22 @@ export default function BillsScreen() {
               {/* Actions Footer */}
               <View style={styles.cardFooter}>
                 <TouchableOpacity
+                  style={styles.iconActionButton}
+                  onPress={() => setDetailsBill(item)}
+                  accessibilityLabel="View Details"
+                >
+                  <Eye size={15} color="#4f46e5" />
+                </TouchableOpacity>
+                {item.status === 'Bill Paid' && (
+                  <TouchableOpacity
+                    style={[styles.iconActionButton, styles.archiveActionButton]}
+                    onPress={() => handleArchive(item)}
+                    accessibilityLabel="Archive Bill"
+                  >
+                    <Archive size={15} color="#b45309" />
+                  </TouchableOpacity>
+                )}
+                <TouchableOpacity
                   style={styles.actionButton}
                   onPress={() => router.push(`/bills/${item._id}`)}
                 >
@@ -352,8 +424,58 @@ export default function BillsScreen() {
               </View>
             </View>
           )}
+          ListFooterComponent={
+            bills.length > 0 ? (
+              <View style={styles.paginationBar}>
+                <Text style={styles.paginationInfo}>
+                  Showing {(currentPage - 1) * ITEMS_PER_PAGE + 1}–
+                  {Math.min(currentPage * ITEMS_PER_PAGE, totalBills)} of{' '}
+                  {totalBills} {totalBills === 1 ? 'bill' : 'bills'}
+                </Text>
+                <View style={styles.paginationControls}>
+                  <TouchableOpacity
+                    style={[
+                      styles.pageBtn,
+                      currentPage <= 1 && styles.pageBtnDisabled,
+                    ]}
+                    onPress={() =>
+                      setCurrentPage((prev) => Math.max(1, prev - 1))
+                    }
+                    disabled={currentPage <= 1 || loading}
+                  >
+                    <ChevronLeft size={14} color="#334155" />
+                    <Text style={styles.pageBtnText}>Prev</Text>
+                  </TouchableOpacity>
+                  <Text style={styles.pageCounter}>
+                    {currentPage} / {totalPages}
+                  </Text>
+                  <TouchableOpacity
+                    style={[
+                      styles.pageBtn,
+                      currentPage >= totalPages && styles.pageBtnDisabled,
+                    ]}
+                    onPress={() =>
+                      setCurrentPage((prev) => Math.min(totalPages, prev + 1))
+                    }
+                    disabled={currentPage >= totalPages || loading}
+                  >
+                    <Text style={styles.pageBtnText}>Next</Text>
+                    <ChevronRight size={14} color="#334155" />
+                  </TouchableOpacity>
+                </View>
+              </View>
+            ) : undefined
+          }
         />
       )}
+
+      {/* Bill Details Modal */}
+      <BillDetailsModal
+        bill={detailsBill}
+        visible={!!detailsBill}
+        onClose={() => setDetailsBill(null)}
+        onArchive={(bill) => handleArchive(bill)}
+      />
 
       {/* Quick Status Selection Modal */}
       <Modal
@@ -450,7 +572,10 @@ export default function BillsScreen() {
                       styles.filterSelectChip,
                       statusFilter === st && styles.filterSelectChipActive,
                     ]}
-                    onPress={() => setStatusFilter(st)}
+                    onPress={() => {
+                      setStatusFilter(st);
+                      setCurrentPage(1);
+                    }}
                   >
                     <Text
                       style={[
@@ -473,7 +598,10 @@ export default function BillsScreen() {
                     styles.filterSelectChip,
                     officeFilter === 'ALL' && styles.filterSelectChipActive,
                   ]}
-                  onPress={() => setOfficeFilter('ALL')}
+                  onPress={() => {
+                    setOfficeFilter('ALL');
+                    setCurrentPage(1);
+                  }}
                 >
                   <Text
                     style={[
@@ -492,7 +620,10 @@ export default function BillsScreen() {
                       styles.filterSelectChip,
                       officeFilter === o._id && styles.filterSelectChipActive,
                     ]}
-                    onPress={() => setOfficeFilter(o._id)}
+                    onPress={() => {
+                      setOfficeFilter(o._id);
+                      setCurrentPage(1);
+                    }}
                   >
                     <Text
                       style={[
@@ -515,7 +646,10 @@ export default function BillsScreen() {
                     styles.filterSelectChip,
                     orgFilter === 'ALL' && styles.filterSelectChipActive,
                   ]}
-                  onPress={() => setOrgFilter('ALL')}
+                  onPress={() => {
+                    setOrgFilter('ALL');
+                    setCurrentPage(1);
+                  }}
                 >
                   <Text
                     style={[
@@ -533,7 +667,10 @@ export default function BillsScreen() {
                       styles.filterSelectChip,
                       orgFilter === org._id && styles.filterSelectChipActive,
                     ]}
-                    onPress={() => setOrgFilter(org._id)}
+                    onPress={() => {
+                      setOrgFilter(org._id);
+                      setCurrentPage(1);
+                    }}
                   >
                     <Text
                       style={[
@@ -556,6 +693,7 @@ export default function BillsScreen() {
                   setStatusFilter('ALL');
                   setOfficeFilter('ALL');
                   setOrgFilter('ALL');
+                  setCurrentPage(1);
                 }}
               >
                 <Text style={styles.resetFilterText}>Reset All</Text>
@@ -583,17 +721,17 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingHorizontal: 16,
-    paddingTop: 8,
-    marginBottom: 12,
+    paddingHorizontal: 12,
+    paddingTop: 6,
+    marginBottom: 8,
   },
   title: {
-    fontSize: 20,
+    fontSize: 18,
     fontWeight: 'bold',
     color: '#0f172a',
   },
   subtitle: {
-    fontSize: 12,
+    fontSize: 11,
     color: '#64748b',
   },
   newButton: {
@@ -601,20 +739,20 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 4,
     backgroundColor: '#2563eb',
-    paddingVertical: 7,
-    paddingHorizontal: 12,
+    paddingVertical: 6,
+    paddingHorizontal: 10,
     borderRadius: 8,
   },
   newButtonText: {
     color: '#ffffff',
-    fontSize: 13,
+    fontSize: 12.5,
     fontWeight: '600',
   },
   searchRow: {
     flexDirection: 'row',
-    paddingHorizontal: 16,
+    paddingHorizontal: 12,
     gap: 8,
-    marginBottom: 12,
+    marginBottom: 8,
   },
   searchBox: {
     flex: 1,
@@ -667,9 +805,9 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
   },
   listContent: {
-    paddingHorizontal: 16,
-    paddingBottom: 24,
-    gap: 12,
+    paddingHorizontal: 12,
+    paddingBottom: 20,
+    gap: 8,
   },
   centerBox: {
     flex: 1,
@@ -778,11 +916,25 @@ const styles = StyleSheet.create({
     borderTopWidth: 1,
     borderTopColor: '#f1f5f9',
   },
+  iconActionButton: {
+    width: 30,
+    height: 28,
+    borderRadius: 6,
+    borderWidth: 1,
+    borderColor: '#e2e8f0',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#ffffff',
+  },
+  archiveActionButton: {
+    borderColor: '#fde68a',
+    backgroundColor: '#fffbeb',
+  },
   actionButton: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 3,
-    paddingVertical: 3,
+    paddingVertical: 4,
     paddingHorizontal: 8,
     borderRadius: 5,
     borderWidth: 1,
@@ -795,6 +947,55 @@ const styles = StyleSheet.create({
     fontSize: 11,
     fontWeight: '600',
     color: '#2563eb',
+  },
+  paginationBar: {
+    marginTop: 4,
+    backgroundColor: '#ffffff',
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: '#e2e8f0',
+    paddingHorizontal: 10,
+    paddingVertical: 8,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    gap: 8,
+  },
+  paginationInfo: {
+    fontSize: 11,
+    color: '#475569',
+    flex: 1,
+  },
+  paginationControls: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  pageBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 2,
+    paddingVertical: 4,
+    paddingHorizontal: 8,
+    borderRadius: 6,
+    borderWidth: 1,
+    borderColor: '#cbd5e1',
+    backgroundColor: '#ffffff',
+  },
+  pageBtnDisabled: {
+    opacity: 0.4,
+  },
+  pageBtnText: {
+    fontSize: 11,
+    fontWeight: '600',
+    color: '#334155',
+  },
+  pageCounter: {
+    fontSize: 11,
+    fontWeight: '700',
+    color: '#0f172a',
+    minWidth: 36,
+    textAlign: 'center',
   },
   modalBackdrop: {
     flex: 1,

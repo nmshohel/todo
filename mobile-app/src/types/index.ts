@@ -49,19 +49,68 @@ export interface Bill {
   userName: string;
   description: string;
   amountPaisa: number;
+  paidAmountPaisa?: number;
+  paidDate?: string | null;
   organization: Organization;
   status: BillStatus;
   comments?: string;
+  isArchived?: boolean;
+  archivedAt?: string | null;
   createdBy: string;
   createdAt: string;
   updatedAt: string;
+}
+
+export interface PaginationMeta {
+  page: number;
+  limit: number;
+  total: number;
+  totalPages: number;
+}
+
+export interface LedgerEntry extends Bill {
+  paidAmountPaisa: number;
+  duePaisa: number;
+}
+
+export interface OrganizationLedger {
+  organization: {
+    _id: string;
+    name: string;
+  } | null;
+  summary: {
+    totalBills: number;
+    totalBillAmountPaisa: number;
+    totalBillAmountBDT: number;
+    totalPaidAmountPaisa: number;
+    totalPaidAmountBDT: number;
+    totalDueAmountPaisa: number;
+    totalDueAmountBDT: number;
+  };
+  entries: LedgerEntry[];
+  meta?: PaginationMeta;
 }
 
 export interface BillQueryParams {
   status?: BillStatus;
   office?: string;
   organization?: string;
+  archived?: 'true' | 'false' | 'all';
+  startDate?: string;
+  endDate?: string;
   search?: string;
+  page?: number;
+  limit?: number;
+}
+
+export interface LedgerQueryParams {
+  organization?: string;
+  office?: string;
+  status?: BillStatus;
+  startDate?: string;
+  endDate?: string;
+  search?: string;
+  includeArchived?: 'true' | 'false';
   page?: number;
   limit?: number;
 }
@@ -112,6 +161,7 @@ export interface ApiResponse<T = unknown> {
   success: boolean;
   message: string;
   data?: T;
+  meta?: PaginationMeta;
   errors?: Array<{ field?: string; message: string }>;
 }
 

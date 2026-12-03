@@ -27,7 +27,12 @@ import { billService } from '@/services/bill.service';
 import { officeService } from '@/services/office.service';
 import { organizationService } from '@/services/organization.service';
 import { Office, Organization, BillStatus } from '@/types';
-import { paisaToBdt, toInputDate } from '@/utils/currency';
+import { bdtToPaisa, formatBDT, paisaToBdt, toInputDate } from '@/utils/currency';
+
+function getRefId(ref?: string | { _id: string } | null): string {
+  if (!ref) return '';
+  return typeof ref === 'string' ? ref : ref._id || '';
+}
 
 export default function EditBillScreen() {
   const router = useRouter();
@@ -42,8 +47,13 @@ export default function EditBillScreen() {
   const [orgId, setOrgId] = useState('');
   const [description, setDescription] = useState('');
   const [amountBdt, setAmountBdt] = useState('');
+  const [paidAmountBdt, setPaidAmountBdt] = useState('0');
+  const [paidDate, setPaidDate] = useState('');
   const [status, setStatus] = useState<BillStatus>('Note Not Given');
   const [comments, setComments] = useState('');
+  const [wasArchived, setWasArchived] = useState(false);
+  const [fallbackOfficeName, setFallbackOfficeName] = useState('');
+  const [fallbackOrgName, setFallbackOrgName] = useState('');
 
   // Options State
   const [offices, setOffices] = useState<Office[]>([]);
@@ -81,12 +91,27 @@ export default function EditBillScreen() {
 
       setDate(toInputDate(new Date(billData.date)));
       setUserName(billData.userName);
-      setOfficeId(billData.office?._id || '');
-      setOrgId(billData.organization?._id || '');
+      setOfficeId(getRefId(billData.office));
+      setOrgId(getRefId(billData.organization));
+      setFallbackOfficeName(
+        billData.office && typeof billData.office === 'object'
+          ? billData.office.name || ''
+          : ''
+      );
+      setFallbackOrgName(
+        billData.organization && typeof billData.organization === 'object'
+          ? billData.organization.name || ''
+          : ''
+      );
       setDescription(billData.description);
       setAmountBdt(String(paisaToBdt(billData.amountPaisa)));
+      setPaidAmountBdt(String(paisaToBdt(billData.paidAmountPaisa ?? 0)));
+      setPaidDate(
+        billData.paidDate ? toInputDate(new Date(billData.paidDate)) : ''
+      );
       setStatus(billData.status);
       setComments(billData.comments || '');
+      setWasArchived(Boolean(billData.isArchived));
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : 'Failed to load bill';
       Alert.alert('Error', msg, [
@@ -183,6 +208,24 @@ export default function EditBillScreen() {
       );
       return;
     }
+    const numPaidAmount =
+      paidAmountBdt.trim() === '' ? 0 : parseFloat(paidAmountBdt);
+    if (isNaN(numPaidAmount) || numPaidAmount < 0) {
+      Alert.alert('Validation Error', 'Paid amount cannot be negative.');
+      return;
+    }
+    let formattedPaidDate: string | null = null;
+    if (paidDate.trim()) {
+      const parsedPaidDate = new Date(paidDate.trim());
+      if (isNaN(parsedPaidDate.getTime())) {
+        Alert.alert(
+          'Validation Error',
+          'Please enter a valid paid date (YYYY-MM-DD).'
+        );
+        return;
+      }
+      formattedPaidDate = parsedPaidDate.toISOString();
+    }
 
     setSubmitting(true);
     try {
@@ -193,12 +236,19 @@ export default function EditBillScreen() {
         organization: orgId,
         description: description.trim(),
         amount: numAmount,
+        paidAmount: numPaidAmount,
+        paidDate: formattedPaidDate,
         status,
         comments: comments.trim() || undefined,
       });
 
+      const targetRoute =
+        wasArchived && status === 'Bill Paid'
+          ? '/archive-bills'
+          : '/(tabs)/bills';
+
       Alert.alert('Success', 'Bill updated successfully!', [
-        { text: 'OK', onPress: () => router.replace('/(tabs)/bills') },
+        { text: 'OK', onPress: () => router.replace(targetRoute as any) },
       ]);
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : 'Failed to update bill';
@@ -236,6 +286,18 @@ export default function EditBillScreen() {
 
   const selectedOffice = offices.find((o) => o._id === officeId);
   const selectedOrg = organizations.find((o) => o._id === orgId);
+  const selectedOfficeLabel =
+    selectedOffice?.name || (officeId ? fallbackOfficeName : '');
+  const selectedOrgLabel =
+    selectedOrg?.name || (orgId ? fallbackOrgName : '');
+
+  const safeAmount = Number.isFinite(parseFloat(amountBdt))
+    ? parseFloat(amountBdt)
+    : 0;
+  const safePaidAmount = Number.isFinite(parseFloat(paidAmountBdt))
+    ? parseFloat(paidAmountBdt)
+    : 0;
+  const duePreviewPaisa = bdtToPaisa(safeAmount) - bdtToPaisa(safePaidAmount);
 
   if (loading) {
     return (
@@ -322,10 +384,10 @@ export default function EditBillScreen() {
                 <Text
                   style={[
                     styles.pickerSelectorText,
-                    !selectedOffice && styles.placeholderText,
+                    !selectedOfficeLabel && styles.placeholderText,
                   ]}
                 >
-                  {selectedOffice ? selectedOffice.name : '-- Select Office --'}
+                  {selectedOfficeLabel || '-- Select Office --'}
                 </Text>
               </TouchableOpacity>
             </View>
@@ -350,10 +412,10 @@ export default function EditBillScreen() {
                 <Text
                   style={[
                     styles.pickerSelectorText,
-                    !selectedOrg && styles.placeholderText,
+                    !selectedOrgLabel && styles.placeholderText,
                   ]}
                 >
-                  {selectedOrg ? selectedOrg.name : '-- Select Organization --'}
+                  {selectedOrgLabel || '-- Select Organization --'}
                 </Text>
               </TouchableOpacity>
             </View>
@@ -368,6 +430,51 @@ export default function EditBillScreen() {
                 placeholder="0.00"
                 placeholderTextColor="#94a3b8"
                 keyboardType="numeric"
+              />
+            </View>
+
+            {/* Paid Amount */}
+            <View style={styles.inputGroup}>
+              <View style={styles.labelRow}>
+                <Text style={styles.label}>Paid Amount in BDT (৳)</Text>
+                {safeAmount > 0 && (
+                  <Text
+                    style={[
+                      styles.dueHintText,
+                      duePreviewPaisa > 0
+                        ? styles.dueHintAmber
+                        : duePreviewPaisa === 0
+                          ? styles.dueHintGreen
+                          : styles.dueHintBlue,
+                    ]}
+                  >
+                    {duePreviewPaisa > 0
+                      ? `Due: ${formatBDT(duePreviewPaisa)}`
+                      : duePreviewPaisa === 0
+                        ? 'Fully Paid'
+                        : `Overpaid: ${formatBDT(Math.abs(duePreviewPaisa))}`}
+                  </Text>
+                )}
+              </View>
+              <TextInput
+                style={styles.input}
+                value={paidAmountBdt}
+                onChangeText={setPaidAmountBdt}
+                placeholder="0.00"
+                placeholderTextColor="#94a3b8"
+                keyboardType="numeric"
+              />
+            </View>
+
+            {/* Paid Date */}
+            <View style={styles.inputGroup}>
+              <Text style={styles.label}>Paid Date (YYYY-MM-DD)</Text>
+              <TextInput
+                style={styles.input}
+                value={paidDate}
+                onChangeText={setPaidDate}
+                placeholder="YYYY-MM-DD (Optional)"
+                placeholderTextColor="#94a3b8"
               />
             </View>
 
@@ -667,19 +774,32 @@ const styles = StyleSheet.create({
     padding: 6,
   },
   scrollContent: {
-    padding: 16,
+    padding: 12,
     paddingBottom: 220,
   },
   card: {
     backgroundColor: '#ffffff',
-    borderRadius: 16,
-    padding: 18,
+    borderRadius: 14,
+    padding: 14,
     borderWidth: 1,
     borderColor: '#e2e8f0',
-    gap: 14,
+    gap: 10,
   },
   inputGroup: {
-    gap: 6,
+    gap: 4,
+  },
+  dueHintText: {
+    fontSize: 11,
+    fontWeight: '600',
+  },
+  dueHintAmber: {
+    color: '#d97706',
+  },
+  dueHintGreen: {
+    color: '#059669',
+  },
+  dueHintBlue: {
+    color: '#2563eb',
   },
   labelRow: {
     flexDirection: 'row',

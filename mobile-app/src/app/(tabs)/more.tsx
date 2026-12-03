@@ -10,10 +10,11 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import {
+  Archive,
+  BookOpen,
   Building2,
   Briefcase,
   ChevronRight,
-  LogOut,
   User,
   Shield,
   Smartphone,
@@ -59,6 +60,46 @@ export default function MoreScreen() {
               {user?.email || 'user@example.com'}
             </Text>
           </View>
+        </View>
+
+        {/* Bills & Reports Group */}
+        <Text style={styles.groupLabel}>Bills &amp; Reports</Text>
+        <View style={styles.menuGroup}>
+          <TouchableOpacity
+            style={styles.menuItem}
+            onPress={() => router.push('/archive-bills' as any)}
+            activeOpacity={0.7}
+          >
+            <View style={[styles.menuIconBox, { backgroundColor: '#fffbeb' }]}>
+              <Archive size={18} color="#d97706" />
+            </View>
+            <View style={styles.menuTextWrap}>
+              <Text style={styles.menuTitle}>Archive Bills</Text>
+              <Text style={styles.menuSubtitle}>
+                View and restore archived paid bills
+              </Text>
+            </View>
+            <ChevronRight size={18} color="#94a3b8" />
+          </TouchableOpacity>
+
+          <View style={styles.divider} />
+
+          <TouchableOpacity
+            style={styles.menuItem}
+            onPress={() => router.push('/ledger' as any)}
+            activeOpacity={0.7}
+          >
+            <View style={[styles.menuIconBox, { backgroundColor: '#eef2ff' }]}>
+              <BookOpen size={18} color="#4f46e5" />
+            </View>
+            <View style={styles.menuTextWrap}>
+              <Text style={styles.menuTitle}>Ledger</Text>
+              <Text style={styles.menuSubtitle}>
+                Review organization bills, paid amounts, and dues
+              </Text>
+            </View>
+            <ChevronRight size={18} color="#94a3b8" />
+          </TouchableOpacity>
         </View>
 
         {/* Master Options Group */}
@@ -135,8 +176,7 @@ export default function MoreScreen() {
           onPress={handleLogout}
           activeOpacity={0.8}
         >
-          <LogOut size={18} color="#e11d48" />
-          <Text style={styles.logoutText}>Log Out</Text>
+          <Text style={styles.logoutText}>Logout</Text>
         </TouchableOpacity>
       </ScrollView>
     </SafeAreaView>

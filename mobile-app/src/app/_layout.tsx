@@ -48,6 +48,20 @@ function RootNavigation() {
         }}
       />
       <Stack.Screen
+        name="archive-bills"
+        options={{
+          headerShown: false,
+          presentation: 'card',
+        }}
+      />
+      <Stack.Screen
+        name="ledger"
+        options={{
+          headerShown: false,
+          presentation: 'card',
+        }}
+      />
+      <Stack.Screen
         name="offices"
         options={{
           headerShown: false,
