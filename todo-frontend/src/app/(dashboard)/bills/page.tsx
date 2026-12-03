@@ -476,7 +476,7 @@ export default function BillsPage() {
                   <th className="py-2 px-2">User Name</th>
                   <th className="py-2 px-2">Office</th>
                   <th className="py-2 px-2">Organization</th>
-                  <th className="py-2 px-2 w-[180px] max-w-[180px]">
+                  <th className="py-2 px-2 w-[340px] max-w-[340px]">
                     Description
                   </th>
                   <th className="py-2 px-2">Amount (BDT)</th>
@@ -510,9 +510,9 @@ export default function BillsPage() {
                     </td>
                     <td
                       title={bill.description}
-                      className="py-1.5 px-2 w-[180px] max-w-[180px] text-xs text-slate-600"
+                      className="py-1.5 px-2 w-[340px] max-w-[340px] text-xs text-slate-600"
                     >
-                      <div className="max-w-[180px] truncate">
+                      <div className="max-w-[340px] truncate">
                         {bill.description}
                       </div>
                     </td>
