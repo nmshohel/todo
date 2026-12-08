@@ -18,7 +18,7 @@ import {
   User,
   Shield,
   Smartphone,
-} from 'lucide-react-native';
+} from '@/components/icons';
 import { useAuth } from '@/context/auth-context';
 
 export default function MoreScreen() {

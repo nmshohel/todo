@@ -24,7 +24,7 @@ import {
   Edit2,
   Trash2,
   X,
-} from 'lucide-react-native';
+} from '@/components/icons';
 import { officeService } from '@/services/office.service';
 import { Office } from '@/types';
 import { formatDate } from '@/utils/currency';

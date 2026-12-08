@@ -24,7 +24,7 @@ import {
   Edit2,
   Trash2,
   X,
-} from 'lucide-react-native';
+} from '@/components/icons';
 import { todoService } from '@/services/todo.service';
 import { Todo, TodoStatus } from '@/types';
 import { formatDate } from '@/utils/currency';

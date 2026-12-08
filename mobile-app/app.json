@@ -2,16 +2,17 @@
   "expo": {
     "name": "MyTodo",
     "slug": "mobile-app",
-    "version": "1.0.0",
+    "version": "1.2.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "mobileapp",
-    "userInterfaceStyle": "automatic",
+    "userInterfaceStyle": "light",
     "ios": {
       "icon": "./assets/expo.icon"
     },
     "android": {
       "package": "com.todobill.app",
+      "versionCode": 3,
       "softwareKeyboardLayoutMode": "resize",
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
@@ -36,13 +37,35 @@
         }
       ],
       "expo-secure-store",
+      "./plugins/with-apk-size-optimizations",
       [
         "expo-build-properties",
         {
           "android": {
-            "enableProguardInReleaseBuilds": true,
+            "enableMinifyInReleaseBuilds": true,
             "enableShrinkResourcesInReleaseBuilds": true,
-            "buildArchs": ["arm64-v8a"]
+            "enablePngCrunchInReleaseBuilds": true,
+            "useLegacyPackaging": true,
+            "enableBundleCompression": true,
+            "useDayNightTheme": false,
+            "gifEnabled": false,
+            "webpEnabled": false,
+            "webpAnimated": false,
+            "networkInspector": false,
+            "buildArchs": ["arm64-v8a"],
+            "packagingOptions": {
+              "exclude": [
+                "META-INF/*.version",
+                "META-INF/LICENSE*",
+                "META-INF/NOTICE*",
+                "META-INF/DEPENDENCIES",
+                "META-INF/AL2.0",
+                "META-INF/LGPL2.1",
+                "kotlin-tooling-metadata.json",
+                "DebugProbesKt.bin",
+                "org/apache/commons/codec/language/bm/**"
+              ]
+            }
           }
         }
       ]

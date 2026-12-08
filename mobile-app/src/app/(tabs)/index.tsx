@@ -21,7 +21,7 @@ import {
   TrendingUp,
   Receipt,
   CheckSquare,
-} from 'lucide-react-native';
+} from '@/components/icons';
 import { dashboardService } from '@/services/dashboard.service';
 import { DashboardSummary } from '@/types';
 import { useAuth } from '@/context/auth-context';

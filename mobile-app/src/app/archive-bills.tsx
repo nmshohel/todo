@@ -27,7 +27,7 @@ import {
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
-} from 'lucide-react-native';
+} from '@/components/icons';
 import { billService } from '@/services/bill.service';
 import { officeService } from '@/services/office.service';
 import { organizationService } from '@/services/organization.service';

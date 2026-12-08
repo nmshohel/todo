@@ -2,7 +2,7 @@ import React from 'react';
 import { Tabs } from 'expo-router';
 import { Platform } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { LayoutDashboard, Receipt, CheckSquare, Menu } from 'lucide-react-native';
+import { LayoutDashboard, Receipt, CheckSquare, Menu } from '@/components/icons';
 
 export default function TabsLayout() {
   const insets = useSafeAreaInsets();

@@ -23,7 +23,7 @@ import {
   Archive,
   ArchiveRestore,
   Edit2,
-} from 'lucide-react-native';
+} from '@/components/icons';
 import { Bill, BillStatus } from '@/types';
 import { formatBDT, formatDate } from '@/utils/currency';
 
