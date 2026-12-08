@@ -54,7 +54,7 @@ export function BillDetailsDialog({
         <DialogHeader>
           <div className="flex flex-wrap items-center gap-2 pr-6">
             <DialogTitle className="text-lg font-bold text-slate-900">
-              Bill Details
+              Bill Details{bill.billNumber ? ` · ${bill.billNumber}` : ''}
             </DialogTitle>
             <BillStatusBadge status={bill.status} />
             {bill.isArchived && (

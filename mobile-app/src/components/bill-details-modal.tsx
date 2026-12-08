@@ -140,6 +140,14 @@ export function BillDetailsModal({
               <View style={styles.infoRow}>
                 <UserIcon size={15} color="#64748b" />
                 <View style={styles.infoCol}>
+                  <Text style={styles.infoLabel}>Bill No.</Text>
+                  <Text style={styles.infoVal}>{bill.billNumber ? `${bill.billNumber}` : '—'}</Text>
+                </View>
+              </View>
+
+              <View style={styles.infoRow}>
+                <UserIcon size={15} color="#64748b" />
+                <View style={styles.infoCol}>
                   <Text style={styles.infoLabel}>User Name (Associate)</Text>
                   <Text style={styles.infoVal}>{bill.userName}</Text>
                 </View>

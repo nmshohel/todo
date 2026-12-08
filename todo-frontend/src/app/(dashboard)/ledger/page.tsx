@@ -425,7 +425,7 @@ function LedgerPageContent() {
 
                         <div>
                           <p className="font-semibold text-sm text-slate-900 truncate">
-                            {entry.userName}
+                            <span className="text-slate-400 font-medium mr-1.5">{entry.billNumber ?? '—'}</span>{entry.userName}
                           </p>
                           <p className="text-xs text-slate-500 flex items-center space-x-1 mt-0.5">
                             <Building2 className="w-3.5 h-3.5 text-slate-400 shrink-0" />
@@ -548,7 +548,8 @@ function LedgerPageContent() {
                 <table className="w-full table-auto text-left border-collapse text-[13px]">
                   <thead>
                     <tr className="border-b border-slate-200 bg-slate-50/75 text-[11px] font-semibold text-slate-600 uppercase tracking-wider">
-                      <th className="py-3 px-2">Date</th>
+                      <th className="py-3 px-2">Bill #</th>
+                  <th className="py-3 px-2">Date</th>
                       <th className="py-3 px-2">User Name</th>
                       <th className="py-3 px-2">Office</th>
                       <th className="py-3 px-2">Description</th>
@@ -566,6 +567,9 @@ function LedgerPageContent() {
                         key={entry._id}
                         className="hover:bg-slate-50/80 transition-colors"
                       >
+                        <td className="py-3 px-2 whitespace-nowrap text-xs font-semibold text-slate-500">
+                          {entry.billNumber ?? '—'}
+                        </td>
                         <td className="py-3 px-2 whitespace-nowrap text-xs text-slate-600">
                           {formatDate(entry.date)}
                         </td>
@@ -629,7 +633,7 @@ function LedgerPageContent() {
                   <tfoot>
                     <tr className="border-t-2 border-slate-200 bg-slate-50 font-bold text-slate-900">
                       <td
-                        colSpan={4}
+                        colSpan={5}
                         className="py-3 px-2 text-xs uppercase tracking-wider text-slate-600"
                       >
                         Total ({ledger.summary.totalBills}{' '}

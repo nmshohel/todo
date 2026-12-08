@@ -1,6 +1,7 @@
 import mongoose from 'mongoose';
 import { Bill, IBill, BillStatus } from './bill.model.js';
 import { Office } from '../office/office.model.js';
+import { getNextBillNumber } from './bill-counter.model.js';
 import { Organization } from '../organization/organization.model.js';
 import { ApiError } from '../../utils/ApiError.js';
 import {
@@ -63,7 +64,10 @@ export class BillService {
           ? bdtToPaisa(data.paidAmount)
           : 0;
 
+    const billNumber = await getNextBillNumber(userId);
+
     const bill = await Bill.create({
+      billNumber,
       date: data.date,
       office: data.office,
       userName: data.userName,
@@ -359,6 +363,7 @@ export class BillService {
 
       return {
         _id: bill._id,
+        billNumber: bill.billNumber,
         date: bill.date,
         userName: bill.userName,
         office: bill.office,

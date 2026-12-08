@@ -229,7 +229,7 @@ export default function ArchiveBillsScreen() {
 
                 <View style={styles.mainRow}>
                   <Text style={styles.userNameText} numberOfLines={1}>
-                    {item.userName}
+                    {item.billNumber ? `${item.billNumber} · ` : ''}{item.userName}
                   </Text>
                   <Text style={styles.amountText}>
                     {formatBDT(item.amountPaisa)}

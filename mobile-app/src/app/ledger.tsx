@@ -306,7 +306,9 @@ export default function LedgerScreen() {
                 </View>
               </View>
 
-              <Text style={styles.userName}>{item.userName}</Text>
+              <Text style={styles.userName}>
+                {item.billNumber ? `${item.billNumber} · ` : ''}{item.userName}
+              </Text>
               <View style={styles.officeRow}>
                 <Building2 size={12} color="#64748b" />
                 <Text style={styles.officeText}>

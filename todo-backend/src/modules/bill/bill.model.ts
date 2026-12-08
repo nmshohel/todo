@@ -7,6 +7,7 @@ export type BillStatus =
   | 'Bill Paid';
 
 export interface IBill extends Document {
+  billNumber: number;
   date: Date;
   office: Types.ObjectId;
   userName: string;
@@ -26,6 +27,10 @@ export interface IBill extends Document {
 
 const billSchema = new Schema<IBill>(
   {
+    billNumber: {
+      type: Number,
+      min: 1,
+    },
     date: {
       type: Date,
       required: [true, 'Bill date is required'],
@@ -107,6 +112,10 @@ const billSchema = new Schema<IBill>(
 );
 
 // Indexes specified in architecture.md
+billSchema.index(
+  { createdBy: 1, billNumber: 1 },
+  { unique: true, partialFilterExpression: { billNumber: { $exists: true } } }
+);
 billSchema.index({ createdBy: 1, date: -1 });
 billSchema.index({ createdBy: 1, status: 1, date: -1 });
 billSchema.index({ createdBy: 1, office: 1, date: -1 });

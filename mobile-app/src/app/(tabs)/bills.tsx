@@ -392,7 +392,7 @@ export default function BillsScreen() {
                 {/* Second Row: Associate Name & BDT Amount */}
                 <View style={styles.cardMainRow}>
                   <Text style={styles.userNameText} numberOfLines={1}>
-                    {item.userName}
+                    {item.billNumber ? `${item.billNumber} · ` : ''}{item.userName}
                   </Text>
                   <Text style={styles.amountText}>
                     {formatBDT(item.amountPaisa)}

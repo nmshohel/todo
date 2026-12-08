@@ -59,6 +59,7 @@ export interface Bill {
     name: string;
   };
   status: BillStatus;
+  billNumber?: number;
   isArchived?: boolean;
   archivedAt?: string | null;
   comments?: string;

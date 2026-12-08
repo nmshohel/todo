@@ -53,6 +53,7 @@ export interface Bill {
   paidDate?: string | null;
   organization: Organization;
   status: BillStatus;
+  billNumber?: number;
   isArchived?: boolean;
   archivedAt?: string | null;
   comments?: string;

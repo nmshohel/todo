@@ -213,7 +213,7 @@ export function BillForm({ initialData, isEdit = false }: BillFormProps) {
           {initialData?.isArchived ? 'Back to Archive Bills' : 'Back to Bills'}
         </Button>
         <h1 className="text-lg sm:text-xl font-bold text-slate-900">
-          {isEdit ? 'Edit Bill' : 'Create New Bill'}
+          {isEdit ? `Edit Bill${initialData?.billNumber ? ` · ${initialData.billNumber}` : ''}` : 'Create New Bill'}
         </h1>
       </div>
 

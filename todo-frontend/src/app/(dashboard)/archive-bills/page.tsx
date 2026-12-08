@@ -246,7 +246,7 @@ export default function ArchiveBillsPage() {
 
                     <div className="flex items-baseline justify-between gap-2 border-b border-slate-100 pb-2.5">
                       <div className="font-semibold text-slate-900 text-sm truncate min-w-0">
-                        {bill.userName}
+                        <span className="text-slate-400 font-medium mr-1.5">{bill.billNumber ?? '—'}</span>{bill.userName}
                       </div>
                       <div className="font-bold text-base text-slate-900 shrink-0">
                         {formatAmount(bill.amountPaisa)}
@@ -339,6 +339,7 @@ export default function ArchiveBillsPage() {
             <table className="w-full table-auto text-left border-collapse text-[13px]">
               <thead>
                 <tr className="border-b border-slate-200 bg-slate-50/75 text-[11px] font-semibold text-slate-600 uppercase tracking-wider">
+                  <th className="py-3 px-2">Bill #</th>
                   <th className="py-3 px-2">Date</th>
                   <th className="py-3 px-2">User Name</th>
                   <th className="py-3 px-2">Office</th>
@@ -360,6 +361,9 @@ export default function ArchiveBillsPage() {
                       key={bill._id}
                       className="hover:bg-slate-50/80 transition-colors"
                     >
+                      <td className="py-3 px-2 whitespace-nowrap text-xs font-semibold text-slate-500">
+                        {bill.billNumber ?? '—'}
+                      </td>
                       <td className="py-3 px-2 whitespace-nowrap text-xs text-slate-600">
                         {formatDate(bill.date)}
                       </td>

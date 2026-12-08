@@ -280,7 +280,7 @@ export default function DashboardPage() {
                       {bill.userName?.[0]?.toUpperCase() || '?'}
                     </div>
                     <div className="min-w-0">
-                      <p className="truncate text-sm font-medium text-slate-900">{bill.userName}</p>
+                      <p className="truncate text-sm font-medium text-slate-900">{bill.billNumber ? `${bill.billNumber} · ` : ''}{bill.userName}</p>
                       <p className="truncate text-xs text-slate-500">
                         {bill.description}
                       </p>
