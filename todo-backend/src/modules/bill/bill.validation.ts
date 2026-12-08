@@ -47,6 +47,7 @@ export const createBillSchema = z
       .enum([
         'Note Not Given',
         'Note Initiate',
+        'Note Approved',
         'Bill Submit To Accounts',
         'Bill Paid',
       ])
@@ -98,6 +99,7 @@ export const updateBillSchema = z.object({
     .enum([
       'Note Not Given',
       'Note Initiate',
+      'Note Approved',
       'Bill Submit To Accounts',
       'Bill Paid',
     ])
@@ -109,6 +111,7 @@ export const updateBillStatusSchema = z.object({
   status: z.enum([
     'Note Not Given',
     'Note Initiate',
+    'Note Approved',
     'Bill Submit To Accounts',
     'Bill Paid',
   ]),
@@ -119,6 +122,7 @@ export const billQuerySchema = z.object({
     .enum([
       'Note Not Given',
       'Note Initiate',
+      'Note Approved',
       'Bill Submit To Accounts',
       'Bill Paid',
     ])

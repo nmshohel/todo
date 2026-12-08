@@ -32,7 +32,7 @@ const billFormSchema = z.object({
   paidAmount: z.number().min(0, 'Paid amount cannot be negative'),
   paidDate: z.string().optional(),
   organization: z.string().min(1, 'Please select an organization'),
-  status: z.enum(['Note Not Given', 'Note Initiate', 'Bill Submit To Accounts', 'Bill Paid']),
+  status: z.enum(['Note Not Given', 'Note Initiate', 'Note Approved', 'Bill Submit To Accounts', 'Bill Paid']),
   comments: z.string().trim().optional(),
 });
 
@@ -409,6 +409,7 @@ export function BillForm({ initialData, isEdit = false }: BillFormProps) {
             >
               <option value="Note Not Given">Note Not Given</option>
               <option value="Note Initiate">Note Initiate</option>
+              <option value="Note Approved">Note Approved</option>
               <option value="Bill Submit To Accounts">
                 Bill Submit To Accounts
               </option>

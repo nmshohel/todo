@@ -440,6 +440,7 @@ export class BillService {
     > = {
       'Note Not Given': { count: 0, amountPaisa: 0, amountBDT: 0 },
       'Note Initiate': { count: 0, amountPaisa: 0, amountBDT: 0 },
+      'Note Approved': { count: 0, amountPaisa: 0, amountBDT: 0 },
       'Bill Submit To Accounts': { count: 0, amountPaisa: 0, amountBDT: 0 },
       'Bill Paid': { count: 0, amountPaisa: 0, amountBDT: 0 },
     };

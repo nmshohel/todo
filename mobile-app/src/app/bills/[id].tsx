@@ -579,6 +579,7 @@ export default function EditBillScreen() {
                   [
                     'Note Not Given',
                     'Note Initiate',
+                    'Note Approved',
                     'Bill Submit To Accounts',
                     'Bill Paid',
                   ] as BillStatus[]

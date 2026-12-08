@@ -131,6 +131,7 @@ export default function DashboardPage() {
   const stages = [
     { key: 'Note Not Given', label: 'Note Not Given', hint: 'Initial stage, note not started', icon: FileText, variant: 'secondary' as const, dot: 'bg-slate-400', bar: 'bg-slate-400' },
     { key: 'Note Initiate', label: 'Note Initiate', hint: 'Draft notes pending submission', icon: Clock, variant: 'warning' as const, dot: 'bg-amber-500', bar: 'bg-amber-500' },
+    { key: 'Note Approved', label: 'Note Approved', hint: 'Note approved, ready to submit', icon: CheckCircle2, variant: 'info' as const, dot: 'bg-indigo-500', bar: 'bg-indigo-500' },
     { key: 'Bill Submit To Accounts', label: 'Submitted to Accounts', hint: 'Awaiting payment clearance', icon: Send, variant: 'info' as const, dot: 'bg-sky-500', bar: 'bg-sky-500' },
     { key: 'Bill Paid', label: 'Bill Paid', hint: 'Settled and archived', icon: CheckCircle2, variant: 'success' as const, dot: 'bg-emerald-500', bar: 'bg-emerald-500' },
   ] as const;
@@ -227,7 +228,7 @@ export default function DashboardPage() {
               })}
             </div>
           )}
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
             {stages.map((st, idx) => {
               const Icon = st.icon;
               const data = bills?.statusBreakdown?.[st.key];

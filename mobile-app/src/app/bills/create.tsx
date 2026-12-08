@@ -494,6 +494,7 @@ export default function CreateBillScreen() {
                   [
                     'Note Not Given',
                     'Note Initiate',
+                    'Note Approved',
                     'Bill Submit To Accounts',
                     'Bill Paid',
                   ] as BillStatus[]

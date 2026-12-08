@@ -244,6 +244,15 @@ export default function BillsScreen() {
             </Text>
           </View>
         );
+      case 'Note Approved':
+        return (
+          <View style={[styles.statusBadge, { backgroundColor: '#e0e7ff' }]}>
+            <CheckCircle2 size={12} color="#4338ca" />
+            <Text style={[styles.statusBadgeText, { color: '#4338ca' }]}>
+              Note Approved
+            </Text>
+          </View>
+        );
       case 'Note Not Given':
       default:
         return (
@@ -534,6 +543,7 @@ export default function BillsScreen() {
               [
                 'Note Not Given',
                 'Note Initiate',
+                'Note Approved',
                 'Bill Submit To Accounts',
                 'Bill Paid',
               ] as BillStatus[]
@@ -598,6 +608,7 @@ export default function BillsScreen() {
                   'ALL',
                   'Note Not Given',
                   'Note Initiate',
+                  'Note Approved',
                   'Bill Submit To Accounts',
                   'Bill Paid',
                 ].map((st) => (

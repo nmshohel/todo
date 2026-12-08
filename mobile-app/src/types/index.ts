@@ -39,6 +39,7 @@ export interface Organization {
 export type BillStatus =
   | 'Note Not Given'
   | 'Note Initiate'
+  | 'Note Approved'
   | 'Bill Submit To Accounts'
   | 'Bill Paid';
 

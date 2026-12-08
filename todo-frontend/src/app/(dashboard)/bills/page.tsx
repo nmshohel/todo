@@ -212,6 +212,7 @@ export default function BillsPage() {
           <option value="ALL">All Statuses</option>
           <option value="Note Not Given">Note Not Given</option>
           <option value="Note Initiate">Note Initiate</option>
+          <option value="Note Approved">Note Approved</option>
           <option value="Bill Submit To Accounts">
             Bill Submit To Accounts
           </option>
@@ -319,6 +320,7 @@ export default function BillsPage() {
                         >
                           <option value="Note Not Given">Note Not Given</option>
                           <option value="Note Initiate">Note Initiate</option>
+                          <option value="Note Approved">Note Approved</option>
                           <option value="Bill Submit To Accounts">
                             Bill Submit To Accounts
                           </option>
@@ -521,6 +523,7 @@ export default function BillsPage() {
                               Note Not Given
                             </option>
                             <option value="Note Initiate">Note Initiate</option>
+                            <option value="Note Approved">Note Approved</option>
                             <option value="Bill Submit To Accounts">
                               Bill Submit To Accounts
                             </option>

@@ -38,6 +38,13 @@ export function BillStatusBadge({
           Note Initiate
         </Badge>
       );
+    case 'Note Approved':
+      return (
+        <Badge variant="info" className={`${interactiveClass} gap-1`}>
+          <CheckCircle2 className="w-3 h-3" />
+          Note Approved
+        </Badge>
+      );
     case 'Note Not Given':
     default:
       return (

@@ -238,13 +238,35 @@ export default function DashboardScreen() {
             </Text>
           </View>
 
-          {/* Stage 3: Bill Submit To Accounts */}
+          {/* Stage 3: Note Approved */}
+          <View style={[styles.pipelineCard, { borderLeftColor: '#6366f1' }]}>
+            <View style={styles.pipelineTop}>
+              <View style={styles.pipelineLabelRow}>
+                <CheckCircle2 size={15} color="#4f46e5" />
+                <Text style={[styles.pipelineStageName, { color: '#4338ca' }]}>
+                  3. Note Approved
+                </Text>
+              </View>
+              <View style={[styles.countChip, { backgroundColor: '#e0e7ff' }]}>
+                <Text style={[styles.countChipText, { color: '#4338ca' }]}>
+                  {bills?.statusBreakdown?.['Note Approved']?.count || 0} bills
+                </Text>
+              </View>
+            </View>
+            <Text style={styles.pipelineAmount}>
+              {formatBDT(
+                bills?.statusBreakdown?.['Note Approved']?.amountPaisa || 0
+              )}
+            </Text>
+          </View>
+
+          {/* Stage 4: Bill Submit To Accounts */}
           <View style={[styles.pipelineCard, { borderLeftColor: '#3b82f6' }]}>
             <View style={styles.pipelineTop}>
               <View style={styles.pipelineLabelRow}>
                 <Send size={15} color="#2563eb" />
                 <Text style={[styles.pipelineStageName, { color: '#1d4ed8' }]}>
-                  3. Bill Submit To Accounts
+                  4. Bill Submit To Accounts
                 </Text>
               </View>
               <View style={[styles.countChip, { backgroundColor: '#dbeafe' }]}>
@@ -263,13 +285,13 @@ export default function DashboardScreen() {
             </Text>
           </View>
 
-          {/* Stage 4: Bill Paid */}
+          {/* Stage 5: Bill Paid */}
           <View style={[styles.pipelineCard, { borderLeftColor: '#22c55e' }]}>
             <View style={styles.pipelineTop}>
               <View style={styles.pipelineLabelRow}>
                 <CheckCircle2 size={15} color="#16a34a" />
                 <Text style={[styles.pipelineStageName, { color: '#15803d' }]}>
-                  4. Bill Paid
+                  5. Bill Paid
                 </Text>
               </View>
               <View style={[styles.countChip, { backgroundColor: '#dcfce7' }]}>
