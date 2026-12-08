@@ -27,7 +27,7 @@ import { billService } from '@/services/bill.service';
 import { Bill } from '@/types';
 import { BillDetailsModal } from '@/components/bill-details-modal';
 import { PaginationBar } from '@/components/pagination-bar';
-import { formatBDT, formatDate } from '@/utils/currency';
+import { formatAmount, formatDate } from '@/utils/currency';
 
 const ARCHIVE_BILLS_PER_PAGE = 10;
 
@@ -150,14 +150,11 @@ export default function ArchiveBillsScreen() {
         >
           <ArrowLeft size={20} color="#0f172a" />
         </TouchableOpacity>
-        <View style={{ flex: 1 }}>
-          <Text style={styles.headerTitle}>Archive Bills</Text>
-          <Text style={styles.headerSub}>
-            {totalCount} archived {totalCount === 1 ? 'bill' : 'bills'}
-          </Text>
-        </View>
+        <View style={{ flex: 1 }} />
         <View style={styles.archiveBadge}>
-          <Archive size={16} color="#b45309" />
+          <Text style={styles.archiveBadgeText}>
+            Total Archived: {totalCount}
+          </Text>
         </View>
       </View>
 
@@ -232,7 +229,7 @@ export default function ArchiveBillsScreen() {
                     {item.billNumber ? `${item.billNumber} · ` : ''}{item.userName}
                   </Text>
                   <Text style={styles.amountText}>
-                    {formatBDT(item.amountPaisa)}
+                    {formatAmount(item.amountPaisa)}
                   </Text>
                 </View>
 
@@ -240,7 +237,7 @@ export default function ArchiveBillsScreen() {
                   <View style={styles.paymentCol}>
                     <Text style={styles.paymentLabel}>Paid</Text>
                     <Text style={[styles.paymentVal, { color: '#15803d' }]}>
-                      {formatBDT(paidPaisa)}
+                      {formatAmount(paidPaisa)}
                     </Text>
                   </View>
                   <View style={styles.paymentCol}>
@@ -251,7 +248,7 @@ export default function ArchiveBillsScreen() {
                         { color: duePaisa > 0 ? '#b45309' : '#15803d' },
                       ]}
                     >
-                      {formatBDT(duePaisa)}
+                      {formatAmount(duePaisa)}
                     </Text>
                   </View>
                   <View style={styles.paymentCol}>
@@ -289,27 +286,18 @@ export default function ArchiveBillsScreen() {
                     onPress={() => setSelectedBill(item)}
                   >
                     <Eye size={13} color="#4f46e5" />
-                    <Text style={[styles.btnText, { color: '#4f46e5' }]}>
-                      Details
-                    </Text>
                   </TouchableOpacity>
                   <TouchableOpacity
                     style={[styles.btn, styles.restoreBtn]}
                     onPress={() => handleRestore(item)}
                   >
                     <ArchiveRestore size={13} color="#2563eb" />
-                    <Text style={[styles.btnText, { color: '#2563eb' }]}>
-                      Restore
-                    </Text>
                   </TouchableOpacity>
                   <TouchableOpacity
                     style={[styles.btn, styles.deleteBtn]}
                     onPress={() => handleDelete(item._id)}
                   >
                     <Trash2 size={13} color="#e11d48" />
-                    <Text style={[styles.btnText, { color: '#e11d48' }]}>
-                      Delete
-                    </Text>
                   </TouchableOpacity>
                 </View>
               </View>
@@ -337,8 +325,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: 16,
-    paddingTop: 8,
-    marginBottom: 12,
+    paddingTop: 0,
+    marginBottom: 4,
     gap: 10,
   },
   backButton: {
@@ -353,9 +341,14 @@ const styles = StyleSheet.create({
     fontSize: 11.5,
     color: '#64748b',
   },
+  archiveBadgeText: {
+    fontSize: 11.5,
+    fontWeight: '700',
+    color: '#b45309',
+  },
   archiveBadge: {
-    width: 34,
-    height: 34,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
     borderRadius: 10,
     backgroundColor: '#fffbeb',
     borderWidth: 1,
@@ -368,9 +361,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     backgroundColor: '#ffffff',
     marginHorizontal: 16,
-    marginBottom: 10,
+    marginBottom: 6,
     paddingHorizontal: 12,
-    height: 40,
+    height: 36,
     borderRadius: 10,
     borderWidth: 1,
     borderColor: '#e2e8f0',
@@ -512,7 +505,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    paddingVertical: 4,
+    paddingVertical: 6,
     paddingHorizontal: 9,
     borderRadius: 6,
     borderWidth: 1,

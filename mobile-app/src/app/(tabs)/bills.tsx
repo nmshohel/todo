@@ -38,7 +38,7 @@ import { organizationService } from '@/services/organization.service';
 import { Bill, BillStatus, Office, Organization } from '@/types';
 import { BillDetailsModal } from '@/components/bill-details-modal';
 import { PaginationBar } from '@/components/pagination-bar';
-import { formatBDT, formatDate } from '@/utils/currency';
+import { formatAmount, formatDate } from '@/utils/currency';
 
 const BILLS_PER_PAGE = 10;
 
@@ -275,10 +275,7 @@ export default function BillsScreen() {
     <SafeAreaView style={styles.safeArea} edges={['bottom', 'left', 'right']}>
       {/* Header */}
       <View style={styles.header}>
-        <View style={{ flex: 1 }}>
-          <Text style={styles.title}>Bills & Expenses</Text>
-          <Text style={styles.subtitle}>Track payments, archive & ledger</Text>
-        </View>
+        <View style={{ flex: 1 }} />
         <View style={styles.headerActions}>
           <TouchableOpacity
             style={styles.headerIconBtn}
@@ -404,7 +401,7 @@ export default function BillsScreen() {
                     {item.billNumber ? `${item.billNumber} · ` : ''}{item.userName}
                   </Text>
                   <Text style={styles.amountText}>
-                    {formatBDT(item.amountPaisa)}
+                    {formatAmount(item.amountPaisa)}
                   </Text>
                 </View>
 
@@ -413,7 +410,7 @@ export default function BillsScreen() {
                   <View style={styles.paymentCol}>
                     <Text style={styles.paymentLabel}>Paid</Text>
                     <Text style={[styles.paymentVal, { color: '#15803d' }]}>
-                      {formatBDT(paidPaisa)}
+                      {formatAmount(paidPaisa)}
                     </Text>
                   </View>
                   <View style={styles.paymentCol}>
@@ -424,7 +421,7 @@ export default function BillsScreen() {
                         { color: duePaisa > 0 ? '#b45309' : '#15803d' },
                       ]}
                     >
-                      {formatBDT(duePaisa)}
+                      {formatAmount(duePaisa)}
                     </Text>
                   </View>
                   <View style={styles.paymentCol}>
@@ -465,11 +462,6 @@ export default function BillsScreen() {
                     onPress={() => setSelectedBillForDetails(item)}
                   >
                     <Eye size={13} color="#4f46e5" />
-                    <Text
-                      style={[styles.actionButtonText, { color: '#4f46e5' }]}
-                    >
-                      Details
-                    </Text>
                   </TouchableOpacity>
 
                   {item.status === 'Bill Paid' && (
@@ -478,11 +470,6 @@ export default function BillsScreen() {
                       onPress={() => handleArchive(item)}
                     >
                       <Archive size={13} color="#b45309" />
-                      <Text
-                        style={[styles.actionButtonText, { color: '#b45309' }]}
-                      >
-                        Archive
-                      </Text>
                     </TouchableOpacity>
                   )}
 
@@ -491,7 +478,6 @@ export default function BillsScreen() {
                     onPress={() => router.push(`/bills/${item._id}`)}
                   >
                     <Edit2 size={13} color="#2563eb" />
-                    <Text style={styles.actionButtonText}>Edit</Text>
                   </TouchableOpacity>
 
                   <TouchableOpacity
@@ -499,11 +485,6 @@ export default function BillsScreen() {
                     onPress={() => handleDelete(item._id)}
                   >
                     <Trash2 size={13} color="#e11d48" />
-                    <Text
-                      style={[styles.actionButtonText, { color: '#e11d48' }]}
-                    >
-                      Delete
-                    </Text>
                   </TouchableOpacity>
                 </View>
               </View>
@@ -752,8 +733,8 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     paddingHorizontal: 16,
-    paddingTop: 8,
-    marginBottom: 10,
+    paddingTop: 0,
+    marginBottom: 4,
     gap: 8,
   },
   title: {
@@ -985,8 +966,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 3,
-    paddingVertical: 4,
-    paddingHorizontal: 8,
+    paddingVertical: 6,
+    paddingHorizontal: 9,
     borderRadius: 6,
     borderWidth: 1,
     borderColor: '#e2e8f0',

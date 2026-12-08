@@ -13,6 +13,13 @@ export function bdtToPaisa(amountBdt: number): number {
   return Math.round(amountBdt * 100);
 }
 
+export function formatAmount(amountPaisa: number): string {
+  return paisaToBdt(amountPaisa).toLocaleString('en-US', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
+}
+
 export function formatBDT(amountPaisa: number): string {
   const bdt = paisaToBdt(amountPaisa);
   return `৳${bdt.toLocaleString('en-US', {

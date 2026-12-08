@@ -23,13 +23,12 @@ import {
   Check,
   X,
   Eye,
-  Archive,
 } from 'lucide-react-native';
 import { billService } from '@/services/bill.service';
 import { organizationService } from '@/services/organization.service';
 import { Bill, Organization, OrganizationLedgerResponse } from '@/types';
 import { BillDetailsModal } from '@/components/bill-details-modal';
-import { formatBDT, formatDate } from '@/utils/currency';
+import { formatAmount, formatDate } from '@/utils/currency';
 
 export default function LedgerScreen() {
   const router = useRouter();
@@ -121,13 +120,7 @@ export default function LedgerScreen() {
         >
           <ArrowLeft size={20} color="#0f172a" />
         </TouchableOpacity>
-        <View style={{ flex: 1 }}>
-          <Text style={styles.headerTitle}>Organization Ledger</Text>
-          <Text style={styles.headerSub}>Bills, paid amounts, dues & dates</Text>
-        </View>
-        <View style={styles.iconPill}>
-          <BookOpen size={16} color="#2563eb" />
-        </View>
+        <View style={{ flex: 1 }} />
       </View>
 
       {/* Organization Picker Bar */}
@@ -245,21 +238,17 @@ export default function LedgerScreen() {
           }
           ListHeaderComponent={
             <View style={styles.summaryCard}>
-              <Text style={styles.summaryTitle}>
-                {ledger.organization.name} ({ledger.summary.totalBills}{' '}
-                {ledger.summary.totalBills === 1 ? 'bill' : 'bills'})
-              </Text>
               <View style={styles.summaryGrid}>
                 <View style={styles.summaryCol}>
                   <Text style={styles.summaryLabel}>Bill Total</Text>
                   <Text style={styles.summaryVal}>
-                    {formatBDT(ledger.summary.totalBillAmountPaisa)}
+                    {formatAmount(ledger.summary.totalBillAmountPaisa)}
                   </Text>
                 </View>
                 <View style={styles.summaryCol}>
                   <Text style={styles.summaryLabel}>Paid Total</Text>
                   <Text style={[styles.summaryVal, { color: '#4ade80' }]}>
-                    {formatBDT(ledger.summary.totalPaidAmountPaisa)}
+                    {formatAmount(ledger.summary.totalPaidAmountPaisa)}
                   </Text>
                 </View>
                 <View style={styles.summaryCol}>
@@ -275,7 +264,7 @@ export default function LedgerScreen() {
                       },
                     ]}
                   >
-                    {formatBDT(ledger.summary.totalDueAmountPaisa)}
+                    {formatAmount(ledger.summary.totalDueAmountPaisa)}
                   </Text>
                 </View>
               </View>
@@ -299,7 +288,6 @@ export default function LedgerScreen() {
                   </View>
                   {item.isArchived && (
                     <View style={styles.archChip}>
-                      <Archive size={10} color="#475569" />
                       <Text style={styles.archChipText}>Archived</Text>
                     </View>
                   )}
@@ -322,13 +310,13 @@ export default function LedgerScreen() {
                 <View style={styles.amtBox}>
                   <Text style={styles.amtLabel}>Bill Amount</Text>
                   <Text style={styles.amtVal}>
-                    {formatBDT(item.amountPaisa)}
+                    {formatAmount(item.amountPaisa)}
                   </Text>
                 </View>
                 <View style={styles.amtBox}>
                   <Text style={styles.amtLabel}>Paid Amount</Text>
                   <Text style={[styles.amtVal, { color: '#15803d' }]}>
-                    {formatBDT(item.paidAmountPaisa)}
+                    {formatAmount(item.paidAmountPaisa)}
                   </Text>
                 </View>
                 <View style={styles.amtBox}>
@@ -342,7 +330,7 @@ export default function LedgerScreen() {
                       },
                     ]}
                   >
-                    {formatBDT(item.dueAmountPaisa)}
+                    {formatAmount(item.dueAmountPaisa)}
                   </Text>
                 </View>
                 <View style={styles.amtBox}>
@@ -359,7 +347,6 @@ export default function LedgerScreen() {
                   onPress={() => setSelectedBill(item)}
                 >
                   <Eye size={13} color="#4f46e5" />
-                  <Text style={styles.detailsBtnText}>Details</Text>
                 </TouchableOpacity>
               </View>
             </View>
@@ -432,8 +419,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: 16,
-    paddingTop: 8,
-    marginBottom: 10,
+    paddingTop: 0,
+    marginBottom: 4,
     gap: 10,
   },
   backButton: {
@@ -584,10 +571,10 @@ const styles = StyleSheet.create({
   },
   summaryCard: {
     backgroundColor: '#0f172a',
-    borderRadius: 14,
-    padding: 14,
-    gap: 10,
-    marginBottom: 4,
+    borderRadius: 10,
+    padding: 8,
+    gap: 4,
+    marginBottom: 2,
   },
   summaryTitle: {
     fontSize: 13,
@@ -602,15 +589,15 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   summaryLabel: {
-    fontSize: 10,
+    fontSize: 9,
     color: '#94a3b8',
     fontWeight: '600',
   },
   summaryVal: {
-    fontSize: 13,
+    fontSize: 12,
     fontWeight: 'bold',
     color: '#ffffff',
-    marginTop: 2,
+    marginTop: 0,
   },
   emptyBox: {
     padding: 36,
