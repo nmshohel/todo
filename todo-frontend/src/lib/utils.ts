@@ -26,6 +26,13 @@ export function formatBDT(amountPaisa: number): string {
     .replace('BDT', '৳');
 }
 
+export function formatAmount(amountPaisa: number): string {
+  return new Intl.NumberFormat('en-BD', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).format(paisaToBdt(amountPaisa));
+}
+
 export function formatDate(dateInput: string | Date | undefined): string {
   if (!dateInput) return '';
   const date = new Date(dateInput);

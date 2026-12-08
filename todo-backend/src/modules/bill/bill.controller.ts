@@ -55,20 +55,62 @@ export const updateBill = asyncHandler(async (req: Request, res: Response) => {
   });
 });
 
-export const updateBillStatus = asyncHandler(async (req: Request, res: Response) => {
-  const bill = await BillService.updateBillStatus(
-    req.user!.id,
-    req.params.id,
-    req.body.status
-  );
+export const updateBillStatus = asyncHandler(
+  async (req: Request, res: Response) => {
+    const bill = await BillService.updateBillStatus(
+      req.user!.id,
+      req.params.id,
+      req.body.status
+    );
+
+    sendResponse(res, {
+      statusCode: 200,
+      success: true,
+      message: 'Bill status updated successfully',
+      data: bill,
+    });
+  }
+);
+
+export const archiveBill = asyncHandler(async (req: Request, res: Response) => {
+  const bill = await BillService.archiveBill(req.user!.id, req.params.id);
 
   sendResponse(res, {
     statusCode: 200,
     success: true,
-    message: 'Bill status updated successfully',
+    message: 'Bill archived successfully',
     data: bill,
   });
 });
+
+export const unarchiveBill = asyncHandler(
+  async (req: Request, res: Response) => {
+    const bill = await BillService.unarchiveBill(req.user!.id, req.params.id);
+
+    sendResponse(res, {
+      statusCode: 200,
+      success: true,
+      message: 'Bill restored from archive successfully',
+      data: bill,
+    });
+  }
+);
+
+export const getOrganizationLedger = asyncHandler(
+  async (req: Request, res: Response) => {
+    const ledger = await BillService.getOrganizationLedger(
+      req.user!.id,
+      req.query as any
+    );
+
+    sendResponse(res, {
+      statusCode: 200,
+      success: true,
+      message: 'Organization ledger retrieved successfully',
+      data: ledger,
+    });
+  }
+);
 
 export const deleteBill = asyncHandler(async (req: Request, res: Response) => {
   await BillService.deleteBill(req.user!.id, req.params.id);
@@ -80,14 +122,15 @@ export const deleteBill = asyncHandler(async (req: Request, res: Response) => {
   });
 });
 
-export const getBillStats = asyncHandler(async (req: Request, res: Response) => {
-  const stats = await BillService.getBillStats(req.user!.id);
+export const getBillStats = asyncHandler(
+  async (req: Request, res: Response) => {
+    const stats = await BillService.getBillStats(req.user!.id);
 
-  sendResponse(res, {
-    statusCode: 200,
-    success: true,
-    message: 'Bill statistics retrieved successfully',
-    data: stats,
-  });
-});
-
+    sendResponse(res, {
+      statusCode: 200,
+      success: true,
+      message: 'Bill statistics retrieved successfully',
+      data: stats,
+    });
+  }
+);

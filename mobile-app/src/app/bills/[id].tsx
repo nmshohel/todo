@@ -27,7 +27,7 @@ import { billService } from '@/services/bill.service';
 import { officeService } from '@/services/office.service';
 import { organizationService } from '@/services/organization.service';
 import { Office, Organization, BillStatus } from '@/types';
-import { paisaToBdt, toInputDate } from '@/utils/currency';
+import { bdtToPaisa, formatBDT, paisaToBdt, toInputDate } from '@/utils/currency';
 
 export default function EditBillScreen() {
   const router = useRouter();
@@ -42,6 +42,8 @@ export default function EditBillScreen() {
   const [orgId, setOrgId] = useState('');
   const [description, setDescription] = useState('');
   const [amountBdt, setAmountBdt] = useState('');
+  const [paidAmountBdt, setPaidAmountBdt] = useState('');
+  const [paidDate, setPaidDate] = useState('');
   const [status, setStatus] = useState<BillStatus>('Note Not Given');
   const [comments, setComments] = useState('');
 
@@ -85,6 +87,14 @@ export default function EditBillScreen() {
       setOrgId(billData.organization?._id || '');
       setDescription(billData.description);
       setAmountBdt(String(paisaToBdt(billData.amountPaisa)));
+      setPaidAmountBdt(
+        billData.paidAmountPaisa
+          ? String(paisaToBdt(billData.paidAmountPaisa))
+          : '0'
+      );
+      setPaidDate(
+        billData.paidDate ? toInputDate(new Date(billData.paidDate)) : ''
+      );
       setStatus(billData.status);
       setComments(billData.comments || '');
     } catch (err: unknown) {
@@ -183,6 +193,15 @@ export default function EditBillScreen() {
       );
       return;
     }
+    const numPaidAmount = paidAmountBdt.trim() ? parseFloat(paidAmountBdt) : 0;
+    if (isNaN(numPaidAmount) || numPaidAmount < 0) {
+      Alert.alert('Validation Error', 'Paid amount cannot be negative.');
+      return;
+    }
+    if (paidDate.trim() && isNaN(new Date(paidDate.trim()).getTime())) {
+      Alert.alert('Validation Error', 'Paid date must be in YYYY-MM-DD format.');
+      return;
+    }
 
     setSubmitting(true);
     try {
@@ -193,6 +212,8 @@ export default function EditBillScreen() {
         organization: orgId,
         description: description.trim(),
         amount: numAmount,
+        paidAmount: numPaidAmount,
+        paidDate: paidDate.trim() ? new Date(paidDate.trim()).toISOString() : null,
         status,
         comments: comments.trim() || undefined,
       });
@@ -236,6 +257,9 @@ export default function EditBillScreen() {
 
   const selectedOffice = offices.find((o) => o._id === officeId);
   const selectedOrg = organizations.find((o) => o._id === orgId);
+  const calculatedDuePaisa =
+    bdtToPaisa(parseFloat(amountBdt) || 0) -
+    bdtToPaisa(parseFloat(paidAmountBdt) || 0);
 
   if (loading) {
     return (
@@ -360,14 +384,65 @@ export default function EditBillScreen() {
 
             {/* Amount */}
             <View style={styles.inputGroup}>
-              <Text style={styles.label}>Amount in BDT (৳) *</Text>
+              <Text style={styles.label}>Bill Amount in BDT (৳) *</Text>
               <TextInput
                 style={styles.input}
                 value={amountBdt}
                 onChangeText={setAmountBdt}
                 placeholder="0.00"
                 placeholderTextColor="#94a3b8"
-                keyboardType="numeric"
+                keyboardType="decimal-pad"
+              />
+            </View>
+
+            {/* Paid Amount */}
+            <View style={styles.inputGroup}>
+              <View style={styles.labelRow}>
+                <Text style={styles.label}>Paid Amount in BDT (৳)</Text>
+                <Text
+                  style={[
+                    styles.addInlineText,
+                    { color: calculatedDuePaisa > 0 ? '#b45309' : '#15803d' },
+                  ]}
+                >
+                  Due: {formatBDT(calculatedDuePaisa)}
+                </Text>
+              </View>
+              <TextInput
+                style={styles.input}
+                value={paidAmountBdt}
+                onChangeText={setPaidAmountBdt}
+                placeholder="0.00"
+                placeholderTextColor="#94a3b8"
+                keyboardType="decimal-pad"
+              />
+            </View>
+
+            {/* Paid Date */}
+            <View style={styles.inputGroup}>
+              <View style={styles.labelRow}>
+                <Text style={styles.label}>Paid Date (YYYY-MM-DD)</Text>
+                <View style={{ flexDirection: 'row', gap: 10 }}>
+                  <TouchableOpacity
+                    onPress={() => setPaidDate(toInputDate(new Date()))}
+                  >
+                    <Text style={styles.addInlineText}>Today</Text>
+                  </TouchableOpacity>
+                  {paidDate.length > 0 && (
+                    <TouchableOpacity onPress={() => setPaidDate('')}>
+                      <Text style={[styles.addInlineText, { color: '#e11d48' }]}>
+                        Clear
+                      </Text>
+                    </TouchableOpacity>
+                  )}
+                </View>
+              </View>
+              <TextInput
+                style={styles.input}
+                value={paidDate}
+                onChangeText={setPaidDate}
+                placeholder="Optional (e.g. 2026-12-03)"
+                placeholderTextColor="#94a3b8"
               />
             </View>
 

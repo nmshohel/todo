@@ -9,20 +9,25 @@ import {
   Send,
   Plus,
   ArrowRight,
-  Loader2,
   CheckSquare,
   Receipt,
   FileText,
+  BookOpen,
+  Archive,
 } from 'lucide-react';
 import { dashboardService } from '@/services/dashboard.service';
 import { DashboardSummary } from '@/types';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
+import { Skeleton } from '@/components/ui/skeleton';
+import { BillStatusBadge } from '@/components/bills/bill-status-badge';
+import { useAuth } from '@/context/auth-context';
 import { formatBDT, formatDate } from '@/lib/utils';
 import { toast } from 'sonner';
 
 export default function DashboardPage() {
+  const { user } = useAuth();
   const [summary, setSummary] = useState<DashboardSummary | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -43,283 +48,250 @@ export default function DashboardPage() {
 
   if (loading) {
     return (
-      <div className="p-16 text-center">
-        <Loader2 className="w-8 h-8 animate-spin mx-auto text-blue-600 mb-3" />
-        <p className="text-sm font-medium text-slate-500">
-          Calculating your financial statistics and tasks...
-        </p>
+      <div className="space-y-8">
+        <div className="space-y-2">
+          <Skeleton className="h-8 w-56" />
+          <Skeleton className="h-4 w-80" />
+        </div>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {[0, 1, 2, 3].map((i) => (
+            <Skeleton key={i} className="h-[132px] rounded-2xl" />
+          ))}
+        </div>
+        <Skeleton className="h-64 rounded-2xl" />
       </div>
     );
   }
 
   const bills = summary?.bills;
   const todos = summary?.todos;
+  const totalAmount = bills?.totalAmountPaisa || 0;
+  const paidCount = bills?.statusBreakdown?.['Bill Paid']?.count || 0;
+  const paidPct = totalAmount > 0 ? Math.round(((bills?.paidAmountPaisa || 0) / totalAmount) * 100) : 0;
+  const todoTotal = todos?.total || 0;
+  const todoDonePct = todoTotal > 0 ? Math.round(((todos?.done || 0) / todoTotal) * 100) : 0;
+
+  const hour = new Date().getHours();
+  const greeting = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
+  const firstName = user?.name?.split(' ')[0];
+
+  const stats = [
+    {
+      label: 'Total bills amount',
+      value: formatBDT(totalAmount),
+      icon: Wallet,
+      tone: 'from-brand-500 to-violet-600',
+      footer: (
+        <>
+          Across <span className="font-semibold text-slate-700">{bills?.totalBills || 0}</span> recorded bills
+        </>
+      ),
+    },
+    {
+      label: 'Paid amount',
+      value: formatBDT(bills?.paidAmountPaisa || 0),
+      icon: CheckCircle2,
+      tone: 'from-emerald-400 to-emerald-600',
+      progress: { pct: paidPct, bar: 'bg-emerald-500' },
+      footer: (
+        <>
+          <span className="font-semibold text-emerald-600">{paidPct}%</span> collected · {paidCount} settled
+        </>
+      ),
+    },
+    {
+      label: 'Unpaid / due amount',
+      value: formatBDT(bills?.unpaidAmountPaisa || 0),
+      icon: Clock,
+      tone: 'from-amber-400 to-orange-500',
+      footer: (
+        <>
+          <span className="font-semibold text-amber-600">{(bills?.totalBills || 0) - paidCount}</span> bills in pipeline
+        </>
+      ),
+    },
+    {
+      label: 'Tasks & todos',
+      value: String(todoTotal),
+      icon: CheckSquare,
+      tone: 'from-sky-400 to-brand-500',
+      progress: { pct: todoDonePct, bar: 'bg-sky-500' },
+      footer: (
+        <span className="flex flex-wrap gap-x-2">
+          <span className="text-amber-600">{todos?.pending || 0} pending</span>
+          <span className="text-slate-300">·</span>
+          <span className="text-sky-600">{todos?.ongoing || 0} ongoing</span>
+          <span className="text-slate-300">·</span>
+          <span className="text-emerald-600">{todos?.done || 0} done</span>
+        </span>
+      ),
+    },
+  ];
+
+  const stages = [
+    { key: 'Note Not Given', label: 'Note Not Given', hint: 'Initial stage, note not started', icon: FileText, variant: 'secondary' as const, dot: 'bg-slate-400', bar: 'bg-slate-400' },
+    { key: 'Note Initiate', label: 'Note Initiate', hint: 'Draft notes pending submission', icon: Clock, variant: 'warning' as const, dot: 'bg-amber-500', bar: 'bg-amber-500' },
+    { key: 'Bill Submit To Accounts', label: 'Submitted to Accounts', hint: 'Awaiting payment clearance', icon: Send, variant: 'info' as const, dot: 'bg-sky-500', bar: 'bg-sky-500' },
+    { key: 'Bill Paid', label: 'Bill Paid', hint: 'Settled and archived', icon: CheckCircle2, variant: 'success' as const, dot: 'bg-emerald-500', bar: 'bg-emerald-500' },
+  ] as const;
 
   return (
     <div className="space-y-8">
-      {/* Page Title & Quick Actions */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      {/* Greeting & quick actions */}
+      <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-            Dashboard Overview
+          <p className="text-sm font-medium text-brand-600">{greeting}{firstName ? `, ${firstName}` : ''} 👋</p>
+          <h1 className="mt-1 text-2xl font-semibold tracking-tight text-slate-900 sm:text-[28px]">
+            Dashboard overview
           </h1>
-          <p className="text-xs text-slate-500 mt-0.5">
-            Real-time financial breakdown, bill workflow status, and task summary
+          <p className="mt-1 text-sm text-slate-500">
+            Financial breakdown, bill workflow status and task summary at a glance.
           </p>
         </div>
-        <div className="grid grid-cols-2 sm:flex sm:items-center gap-2 sm:gap-2.5 w-full sm:w-auto">
+        <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:flex-wrap sm:items-center">
+          <Link href="/ledger" className="w-full sm:w-auto">
+            <Button variant="outline" size="sm" className="h-9 w-full sm:w-auto">
+              <BookOpen className="mr-1.5 h-4 w-4 text-slate-500" />
+              Ledger
+            </Button>
+          </Link>
+          <Link href="/archive-bills" className="w-full sm:w-auto">
+            <Button variant="outline" size="sm" className="h-9 w-full sm:w-auto">
+              <Archive className="mr-1.5 h-4 w-4 text-slate-500" />
+              Archive
+            </Button>
+          </Link>
           <Link href="/todos" className="w-full sm:w-auto">
-            <Button variant="outline" size="sm" className="w-full sm:w-auto shadow-2xs">
-              <Plus className="w-4 h-4 mr-1.5" />
-              Add Todo
+            <Button variant="outline" size="sm" className="h-9 w-full sm:w-auto">
+              <Plus className="mr-1.5 h-4 w-4 text-slate-500" />
+              Add todo
             </Button>
           </Link>
           <Link href="/bills/create" className="w-full sm:w-auto">
-            <Button size="sm" className="w-full sm:w-auto bg-blue-600 hover:bg-blue-700 text-white shadow-2xs">
-              <Plus className="w-4 h-4 mr-1.5" />
-              Create Bill
+            <Button size="sm" className="h-9 w-full sm:w-auto">
+              <Plus className="mr-1.5 h-4 w-4" />
+              Create bill
             </Button>
           </Link>
         </div>
       </div>
 
-      {/* Financial Metric Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {/* Total Bill Amount */}
-        <Card className="border-slate-200/90 shadow-2xs">
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-xs font-semibold text-slate-500">
-              Total Bills Amount
-            </CardTitle>
-            <div className="p-2 bg-blue-50 text-blue-600 rounded-lg">
-              <Wallet className="w-4 h-4" />
-            </div>
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold text-slate-900 tracking-tight">
-              {formatBDT(bills?.totalAmountPaisa || 0)}
-            </div>
-            <p className="text-xs text-slate-500 mt-1">
-              Across <span className="font-semibold">{bills?.totalBills || 0}</span> recorded bills
-            </p>
-          </CardContent>
-        </Card>
-
-        {/* Total Paid Amount */}
-        <Card className="border-emerald-100 bg-emerald-50/20 shadow-2xs">
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-xs font-semibold text-emerald-800">
-              Paid Amount
-            </CardTitle>
-            <div className="p-2 bg-emerald-100 text-emerald-700 rounded-lg">
-              <CheckCircle2 className="w-4 h-4" />
-            </div>
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold text-emerald-700 tracking-tight">
-              {formatBDT(bills?.paidAmountPaisa || 0)}
-            </div>
-            <p className="text-xs text-emerald-600/90 mt-1 font-medium">
-              {bills?.statusBreakdown?.['Bill Paid']?.count || 0} bills settled
-            </p>
-          </CardContent>
-        </Card>
-
-        {/* Total Unpaid / Pending Amount */}
-        <Card className="border-amber-100 bg-amber-50/20 shadow-2xs">
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-xs font-semibold text-amber-800">
-              Unpaid / Due Amount
-            </CardTitle>
-            <div className="p-2 bg-amber-100 text-amber-700 rounded-lg">
-              <Clock className="w-4 h-4" />
-            </div>
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold text-amber-700 tracking-tight">
-              {formatBDT(bills?.unpaidAmountPaisa || 0)}
-            </div>
-            <p className="text-xs text-amber-600/90 mt-1 font-medium">
-              {(bills?.totalBills || 0) - (bills?.statusBreakdown?.['Bill Paid']?.count || 0)} bills in pipeline
-            </p>
-          </CardContent>
-        </Card>
-
-        {/* Total Todos */}
-        <Card className="border-slate-200/90 shadow-2xs">
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-xs font-semibold text-slate-500">
-              Active Tasks &amp; Todos
-            </CardTitle>
-            <div className="p-2 bg-indigo-50 text-indigo-600 rounded-lg">
-              <CheckSquare className="w-4 h-4" />
-            </div>
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold text-slate-900 tracking-tight">
-              {todos?.total || 0}
-            </div>
-            <div className="flex items-center space-x-2 mt-1.5 text-xs">
-              <span className="text-amber-600 font-medium">{todos?.pending || 0} Pending</span>
-              <span className="text-slate-300">•</span>
-              <span className="text-blue-600 font-medium">{todos?.ongoing || 0} Ongoing</span>
-              <span className="text-slate-300">•</span>
-              <span className="text-emerald-600 font-medium">{todos?.done || 0} Done</span>
-            </div>
-          </CardContent>
-        </Card>
+      {/* KPI cards */}
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {stats.map(({ label, value, icon: Icon, tone, footer, progress }) => (
+          <Card key={label} className="group relative overflow-hidden transition-shadow hover:shadow-elevated">
+            <div className={`absolute -right-8 -top-8 h-24 w-24 rounded-full bg-gradient-to-br ${tone} opacity-[0.08] blur-xl transition-opacity group-hover:opacity-[0.14]`} />
+            <CardContent className="relative p-5">
+              <div className="flex items-center justify-between">
+                <p className="text-[13px] font-medium text-slate-500">{label}</p>
+                <div className={`flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br ${tone} text-white shadow-sm`}>
+                  <Icon className="h-[18px] w-[18px]" />
+                </div>
+              </div>
+              <p className="mt-3 break-words text-2xl font-semibold tracking-tight text-slate-900 tabular-nums">
+                {value}
+              </p>
+              {progress && (
+                <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
+                  <div className={`h-full rounded-full ${progress.bar} transition-[width] duration-700`} style={{ width: `${progress.pct}%` }} />
+                </div>
+              )}
+              <p className="mt-2.5 text-xs text-slate-500">{footer}</p>
+            </CardContent>
+          </Card>
+        ))}
       </div>
 
-      {/* Bill Workflow Status Breakdown */}
-      <Card className="border-slate-200/90 shadow-2xs">
-        <CardHeader className="border-b border-slate-100 pb-4">
-          <div className="flex items-center justify-between">
-            <div>
-              <CardTitle className="text-base font-semibold text-slate-900">
-                Bill Workflow Pipeline Breakdown
-              </CardTitle>
-              <p className="text-xs text-slate-500 mt-0.5">
-                Exact monetary totals and record count grouped by current stage
-              </p>
-            </div>
-            <Link
-              href="/bills"
-              className="text-xs font-semibold text-blue-600 hover:text-blue-700 flex items-center space-x-1"
-            >
-              <span>View all bills</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </Link>
+      {/* Bill pipeline */}
+      <Card>
+        <CardHeader className="flex flex-row items-center justify-between gap-4 space-y-0 border-b border-slate-100 pb-5">
+          <div>
+            <CardTitle className="text-base">Bill workflow pipeline</CardTitle>
+            <p className="mt-1 text-xs text-slate-500">Monetary totals and record count grouped by current stage</p>
           </div>
+          <Link href="/bills" className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-brand-600 hover:text-brand-700">
+            View all bills
+            <ArrowRight className="h-3.5 w-3.5" />
+          </Link>
         </CardHeader>
         <CardContent className="pt-6">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {/* Stage 1: Note Not Given */}
-            <div className="p-4 rounded-xl border border-slate-200 bg-slate-50/50 space-y-2">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-slate-800 flex items-center space-x-1.5">
-                  <FileText className="w-3.5 h-3.5 text-slate-500" />
-                  <span>1. Note Not Given</span>
-                </span>
-                <Badge variant="secondary">
-                  {bills?.statusBreakdown?.['Note Not Given']?.count || 0}
-                </Badge>
-              </div>
-              <div className="text-xl font-bold text-slate-900">
-                {formatBDT(bills?.statusBreakdown?.['Note Not Given']?.amountPaisa || 0)}
-              </div>
-              <p className="text-[11px] text-slate-500">
-                Initial stage without note initiated
-              </p>
+          {/* Stacked distribution bar */}
+          {totalAmount > 0 && (
+            <div className="mb-6 flex h-2.5 w-full overflow-hidden rounded-full bg-slate-100">
+              {stages.map((st) => {
+                const amt = bills?.statusBreakdown?.[st.key]?.amountPaisa || 0;
+                const pct = (amt / totalAmount) * 100;
+                return pct > 0 ? (
+                  <div key={st.key} className={`${st.bar} h-full first:rounded-l-full last:rounded-r-full`} style={{ width: `${pct}%` }} title={`${st.label}: ${pct.toFixed(1)}%`} />
+                ) : null;
+              })}
             </div>
-
-            {/* Stage 2: Note Initiate */}
-            <div className="p-4 rounded-xl border border-amber-200/70 bg-amber-50/30 space-y-2">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-amber-900 flex items-center space-x-1.5">
-                  <Clock className="w-3.5 h-3.5 text-amber-600" />
-                  <span>2. Note Initiate</span>
-                </span>
-                <Badge variant="warning">
-                  {bills?.statusBreakdown?.['Note Initiate']?.count || 0}
-                </Badge>
-              </div>
-              <div className="text-xl font-bold text-slate-900">
-                {formatBDT(bills?.statusBreakdown?.['Note Initiate']?.amountPaisa || 0)}
-              </div>
-              <p className="text-[11px] text-slate-500">
-                Draft notes pending submission
-              </p>
-            </div>
-
-            {/* Stage 3: Bill Submit To Accounts */}
-            <div className="p-4 rounded-xl border border-blue-200/70 bg-blue-50/30 space-y-2">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-blue-900 flex items-center space-x-1.5">
-                  <Send className="w-3.5 h-3.5 text-blue-600" />
-                  <span>3. Bill Submit To Accounts</span>
-                </span>
-                <Badge variant="info">
-                  {bills?.statusBreakdown?.['Bill Submit To Accounts']?.count || 0}
-                </Badge>
-              </div>
-              <div className="text-xl font-bold text-slate-900">
-                {formatBDT(bills?.statusBreakdown?.['Bill Submit To Accounts']?.amountPaisa || 0)}
-              </div>
-              <p className="text-[11px] text-slate-500">
-                Awaiting accounts payment clearance
-              </p>
-            </div>
-
-            {/* Stage 4: Bill Paid */}
-            <div className="p-4 rounded-xl border border-emerald-200/70 bg-emerald-50/30 space-y-2">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-emerald-900 flex items-center space-x-1.5">
-                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
-                  <span>4. Bill Paid</span>
-                </span>
-                <Badge variant="success">
-                  {bills?.statusBreakdown?.['Bill Paid']?.count || 0}
-                </Badge>
-              </div>
-              <div className="text-xl font-bold text-slate-900">
-                {formatBDT(bills?.statusBreakdown?.['Bill Paid']?.amountPaisa || 0)}
-              </div>
-              <p className="text-[11px] text-slate-500">
-                Successfully settled and archived
-              </p>
-            </div>
+          )}
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {stages.map((st, idx) => {
+              const Icon = st.icon;
+              const data = bills?.statusBreakdown?.[st.key];
+              return (
+                <div key={st.key} className="rounded-xl border border-slate-200/80 bg-slate-50/40 p-4 transition-colors hover:bg-white hover:border-slate-300/80">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="flex min-w-0 items-center gap-2 text-xs font-semibold text-slate-700">
+                      <span className={`h-2 w-2 shrink-0 rounded-full ${st.dot}`} />
+                      <span className="truncate">{idx + 1}. {st.label}</span>
+                    </span>
+                    <Badge variant={st.variant} className="gap-1">
+                      <Icon className="h-3 w-3" />
+                      {data?.count || 0}
+                    </Badge>
+                  </div>
+                  <p className="mt-3 text-xl font-semibold tracking-tight text-slate-900 tabular-nums">
+                    {formatBDT(data?.amountPaisa || 0)}
+                  </p>
+                  <p className="mt-1 text-[11px] text-slate-500">{st.hint}</p>
+                </div>
+              );
+            })}
           </div>
         </CardContent>
       </Card>
 
-      {/* Two Column Layout: Recent Bills and Recent Todos */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Recent Bills */}
-        <Card className="border-slate-200/90 shadow-2xs">
-          <CardHeader className="border-b border-slate-100 pb-4">
-            <div className="flex items-center justify-between">
-              <CardTitle className="text-sm font-semibold text-slate-900 flex items-center space-x-2">
-                <Receipt className="w-4 h-4 text-blue-600" />
-                <span>Recent Bills</span>
-              </CardTitle>
-              <Link
-                href="/bills"
-                className="text-xs font-medium text-blue-600 hover:text-blue-700 flex items-center space-x-1"
-              >
-                <span>View all</span>
-                <ArrowRight className="w-3 h-3" />
-              </Link>
-            </div>
+      {/* Recent activity */}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 border-b border-slate-100 pb-4">
+            <CardTitle className="flex items-center gap-2.5 text-sm">
+              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-brand-50 text-brand-600">
+                <Receipt className="h-4 w-4" />
+              </span>
+              Recent bills
+            </CardTitle>
+            <Link href="/bills" className="inline-flex items-center gap-1 text-xs font-medium text-brand-600 hover:text-brand-700">
+              View all
+              <ArrowRight className="h-3 w-3" />
+            </Link>
           </CardHeader>
-          <CardContent className="p-0 divide-y divide-slate-100">
+          <CardContent className="divide-y divide-slate-100 p-0">
             {!bills?.recent || bills.recent.length === 0 ? (
-              <div className="p-8 text-center text-xs text-slate-400">
-                No bills recorded yet.
-              </div>
+              <EmptyState icon={Receipt} text="No bills recorded yet." />
             ) : (
               bills.recent.map((bill) => (
-                <div
-                  key={bill._id}
-                  className="p-4 hover:bg-slate-50/70 transition-colors flex items-center justify-between"
-                >
-                  <div className="space-y-0.5 min-w-0 pr-3">
-                    <p className="text-xs font-semibold text-slate-900 truncate">
-                      {bill.userName}
-                    </p>
-                    <p className="text-[11px] text-slate-500 truncate">
-                      {bill.description}
-                    </p>
-                    <p className="text-[10px] text-slate-400">
-                      {formatDate(bill.date)} • {bill.office?.name || 'Office'}
-                    </p>
+                <div key={bill._id} className="flex items-center justify-between gap-3 px-6 py-3.5 transition-colors hover:bg-slate-50/70">
+                  <div className="flex min-w-0 items-center gap-3">
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-slate-100 text-xs font-semibold text-slate-600">
+                      {bill.userName?.[0]?.toUpperCase() || '?'}
+                    </div>
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-medium text-slate-900">{bill.userName}</p>
+                      <p className="truncate text-xs text-slate-500">
+                        {bill.description}
+                      </p>
+                      <p className="text-[11px] text-slate-400">
+                        {formatDate(bill.date)} · {bill.office?.name || 'Office'}
+                      </p>
+                    </div>
                   </div>
-                  <div className="text-right shrink-0">
-                    <p className="text-xs font-bold text-slate-900">
-                      {formatBDT(bill.amountPaisa)}
-                    </p>
-                    <span className="text-[10px] text-slate-500">
-                      {bill.status}
-                    </span>
+                  <div className="shrink-0 text-right space-y-1">
+                    <p className="text-sm font-semibold text-slate-900 tabular-nums">{formatBDT(bill.amountPaisa)}</p>
+                    <BillStatusBadge status={bill.status} />
                   </div>
                 </div>
               ))
@@ -327,65 +299,64 @@ export default function DashboardPage() {
           </CardContent>
         </Card>
 
-        {/* Recent Todos */}
-        <Card className="border-slate-200/90 shadow-2xs">
-          <CardHeader className="border-b border-slate-100 pb-4">
-            <div className="flex items-center justify-between">
-              <CardTitle className="text-sm font-semibold text-slate-900 flex items-center space-x-2">
-                <CheckSquare className="w-4 h-4 text-indigo-600" />
-                <span>Recent Todos</span>
-              </CardTitle>
-              <Link
-                href="/todos"
-                className="text-xs font-medium text-blue-600 hover:text-blue-700 flex items-center space-x-1"
-              >
-                <span>View all</span>
-                <ArrowRight className="w-3 h-3" />
-              </Link>
-            </div>
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 border-b border-slate-100 pb-4">
+            <CardTitle className="flex items-center gap-2.5 text-sm">
+              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-sky-50 text-sky-600">
+                <CheckSquare className="h-4 w-4" />
+              </span>
+              Recent todos
+            </CardTitle>
+            <Link href="/todos" className="inline-flex items-center gap-1 text-xs font-medium text-brand-600 hover:text-brand-700">
+              View all
+              <ArrowRight className="h-3 w-3" />
+            </Link>
           </CardHeader>
-          <CardContent className="p-0 divide-y divide-slate-100">
+          <CardContent className="divide-y divide-slate-100 p-0">
             {!todos?.recent || todos.recent.length === 0 ? (
-              <div className="p-8 text-center text-xs text-slate-400">
-                No tasks added yet.
-              </div>
+              <EmptyState icon={CheckSquare} text="No tasks added yet." />
             ) : (
               todos.recent.map((todo) => (
-                <div
-                  key={todo._id}
-                  className="p-4 hover:bg-slate-50/70 transition-colors flex items-center justify-between"
-                >
-                  <div className="space-y-0.5 min-w-0 pr-3">
-                    <p
-                      className={`text-xs font-semibold truncate ${
+                <div key={todo._id} className="flex items-center justify-between gap-3 px-6 py-3.5 transition-colors hover:bg-slate-50/70">
+                  <div className="flex min-w-0 items-center gap-3">
+                    <span
+                      className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 ${
                         todo.status === 'Done'
-                          ? 'line-through text-slate-400'
-                          : 'text-slate-800'
+                          ? 'border-emerald-500 bg-emerald-500 text-white'
+                          : todo.status === 'Ongoing'
+                          ? 'border-sky-400'
+                          : 'border-slate-300'
                       }`}
                     >
-                      {todo.title}
-                    </p>
-                    <p className="text-[10px] text-slate-400">
-                      Created {formatDate(todo.createdAt)}
-                    </p>
+                      {todo.status === 'Done' && <CheckCircle2 className="h-3.5 w-3.5" />}
+                    </span>
+                    <div className="min-w-0">
+                      <p className={`truncate text-sm font-medium ${todo.status === 'Done' ? 'text-slate-400 line-through' : 'text-slate-800'}`}>
+                        {todo.title}
+                      </p>
+                      <p className="text-[11px] text-slate-400">Created {formatDate(todo.createdAt)}</p>
+                    </div>
                   </div>
-                  <div>
-                    {todo.status === 'Done' && (
-                      <Badge variant="success" className="text-[10px] py-0">Done</Badge>
-                    )}
-                    {todo.status === 'Ongoing' && (
-                      <Badge variant="info" className="text-[10px] py-0">Ongoing</Badge>
-                    )}
-                    {todo.status === 'Pending' && (
-                      <Badge variant="warning" className="text-[10px] py-0">Pending</Badge>
-                    )}
-                  </div>
+                  {todo.status === 'Done' && <Badge variant="success">Done</Badge>}
+                  {todo.status === 'Ongoing' && <Badge variant="info">Ongoing</Badge>}
+                  {todo.status === 'Pending' && <Badge variant="warning">Pending</Badge>}
                 </div>
               ))
             )}
           </CardContent>
         </Card>
       </div>
+    </div>
+  );
+}
+
+function EmptyState({ icon: Icon, text }: { icon: React.ElementType; text: string }) {
+  return (
+    <div className="flex flex-col items-center justify-center gap-2 px-6 py-12 text-center">
+      <div className="flex h-11 w-11 items-center justify-center rounded-full bg-slate-100 text-slate-400">
+        <Icon className="h-5 w-5" />
+      </div>
+      <p className="text-sm text-slate-500">{text}</p>
     </div>
   );
 }

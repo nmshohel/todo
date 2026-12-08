@@ -20,7 +20,7 @@ import {
   DialogDescription,
   DialogFooter,
 } from '@/components/ui/dialog';
-import { paisaToBdt } from '@/lib/utils';
+import { paisaToBdt, bdtToPaisa, formatBDT } from '@/lib/utils';
 import { toast } from 'sonner';
 
 const billFormSchema = z.object({
@@ -29,6 +29,8 @@ const billFormSchema = z.object({
   userName: z.string().trim().min(1, 'User name is required'),
   description: z.string().trim().min(1, 'Description is required'),
   amount: z.number().min(0.01, 'Amount must be greater than 0'),
+  paidAmount: z.number().min(0, 'Paid amount cannot be negative'),
+  paidDate: z.string().optional(),
   organization: z.string().min(1, 'Please select an organization'),
   status: z.enum(['Note Not Given', 'Note Initiate', 'Bill Submit To Accounts', 'Bill Paid']),
   comments: z.string().trim().optional(),
@@ -64,6 +66,7 @@ export function BillForm({ initialData, isEdit = false }: BillFormProps) {
     register,
     handleSubmit,
     setValue,
+    watch,
     formState: { errors, isSubmitting },
   } = useForm<BillFormValues>({
     resolver: zodResolver(billFormSchema),
@@ -75,11 +78,24 @@ export function BillForm({ initialData, isEdit = false }: BillFormProps) {
       userName: initialData?.userName || '',
       description: initialData?.description || '',
       amount: initialData ? paisaToBdt(initialData.amountPaisa) : 0,
+      paidAmount: initialData?.paidAmountPaisa
+        ? paisaToBdt(initialData.paidAmountPaisa)
+        : 0,
+      paidDate: initialData?.paidDate
+        ? new Date(initialData.paidDate).toISOString().split('T')[0]
+        : '',
       organization: initialData?.organization?._id || '',
       status: initialData?.status || 'Note Not Given',
       comments: initialData?.comments || '',
     },
   });
+
+  const watchedAmount = watch('amount');
+  const watchedPaidAmount = watch('paidAmount');
+  const calculatedDuePaisa =
+    bdtToPaisa(Number.isFinite(watchedAmount) ? watchedAmount : 0) -
+    bdtToPaisa(Number.isFinite(watchedPaidAmount) ? watchedPaidAmount : 0);
+  const backHref = initialData?.isArchived ? '/archive-bills' : '/bills';
 
   const loadOptions = async () => {
     try {
@@ -161,20 +177,20 @@ export function BillForm({ initialData, isEdit = false }: BillFormProps) {
 
   const onSubmit = async (values: BillFormValues) => {
     try {
+      const payload = {
+        ...values,
+        amount: Number(values.amount),
+        paidAmount: Number(values.paidAmount || 0),
+        paidDate: values.paidDate ? values.paidDate : null,
+      };
       if (isEdit && initialData) {
-        await billService.updateBill(initialData._id, {
-          ...values,
-          amount: Number(values.amount),
-        });
+        await billService.updateBill(initialData._id, payload);
         toast.success('Bill updated successfully');
       } else {
-        await billService.createBill({
-          ...values,
-          amount: Number(values.amount),
-        });
+        await billService.createBill(payload);
         toast.success('Bill created successfully');
       }
-      router.push('/bills');
+      router.push(backHref);
     } catch (err: unknown) {
       const msg =
         typeof err === 'object' && err !== null && 'message' in err
@@ -186,32 +202,37 @@ export function BillForm({ initialData, isEdit = false }: BillFormProps) {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center space-x-3">
+      <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
         <Button
           variant="outline"
           size="sm"
-          onClick={() => router.push('/bills')}
+          onClick={() => router.push(backHref)}
           className="text-slate-600"
         >
           <ArrowLeft className="w-4 h-4 mr-1.5" />
-          Back to Bills
+          {initialData?.isArchived ? 'Back to Archive Bills' : 'Back to Bills'}
         </Button>
-        <h1 className="text-xl font-bold text-slate-900">
+        <h1 className="text-lg sm:text-xl font-bold text-slate-900">
           {isEdit ? 'Edit Bill' : 'Create New Bill'}
         </h1>
       </div>
 
       <form
         onSubmit={handleSubmit(onSubmit)}
-        className="bg-white rounded-xl border border-slate-200 p-4 sm:p-6 shadow-2xs space-y-6"
+        className="bg-white rounded-2xl border border-slate-200/80 p-4 sm:p-6 shadow-soft space-y-5 sm:space-y-6"
       >
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
           {/* Bill Date */}
-          <div className="space-y-1.5">
+          <div className="space-y-1.5 min-w-0">
             <label className="text-xs font-semibold text-slate-700">
               Bill Date <span className="text-rose-500">*</span>
             </label>
-            <Input type="date" disabled={isSubmitting} {...register('date')} />
+            <Input
+              type="date"
+              disabled={isSubmitting}
+              className="w-full min-w-0"
+              {...register('date')}
+            />
             {errors.date && (
               <p className="text-xs text-rose-500">{errors.date.message}</p>
             )}
@@ -247,7 +268,7 @@ export function BillForm({ initialData, isEdit = false }: BillFormProps) {
                   setOfficeError(null);
                   setOfficeModalOpen(true);
                 }}
-                className="text-[11px] font-semibold text-blue-600 hover:text-blue-700 hover:underline flex items-center space-x-0.5 cursor-pointer"
+                className="text-[11px] font-semibold text-brand-600 hover:text-brand-700 hover:underline flex items-center space-x-0.5 cursor-pointer"
               >
                 <Plus className="w-3 h-3" />
                 <span>Add Office</span>
@@ -285,7 +306,7 @@ export function BillForm({ initialData, isEdit = false }: BillFormProps) {
                   setOrgError(null);
                   setOrgModalOpen(true);
                 }}
-                className="text-[11px] font-semibold text-blue-600 hover:text-blue-700 hover:underline flex items-center space-x-0.5 cursor-pointer"
+                className="text-[11px] font-semibold text-brand-600 hover:text-brand-700 hover:underline flex items-center space-x-0.5 cursor-pointer"
               >
                 <Plus className="w-3 h-3" />
                 <span>Add Organization</span>
@@ -313,17 +334,66 @@ export function BillForm({ initialData, isEdit = false }: BillFormProps) {
           {/* Amount in BDT */}
           <div className="space-y-1.5">
             <label className="text-xs font-semibold text-slate-700">
-              Amount (BDT ৳) <span className="text-rose-500">*</span>
+              Bill Amount (BDT ৳) <span className="text-rose-500">*</span>
             </label>
             <Input
               type="number"
               step="0.01"
+              min="0"
               placeholder="e.g., 2500.50"
               disabled={isSubmitting}
               {...register('amount', { valueAsNumber: true })}
             />
             {errors.amount && (
               <p className="text-xs text-rose-500">{errors.amount.message}</p>
+            )}
+          </div>
+
+          {/* Paid Amount in BDT */}
+          <div className="space-y-1.5">
+            <div className="flex items-center justify-between">
+              <label className="text-xs font-semibold text-slate-700">
+                Paid Amount (BDT ৳)
+              </label>
+              <span
+                className={`text-[11px] font-semibold ${
+                  calculatedDuePaisa > 0 ? 'text-amber-600' : 'text-emerald-600'
+                }`}
+              >
+                Due: {formatBDT(calculatedDuePaisa)}
+              </span>
+            </div>
+            <Input
+              type="number"
+              step="0.01"
+              min="0"
+              placeholder="e.g., 1500.00"
+              disabled={isSubmitting}
+              {...register('paidAmount', {
+                setValueAs: (v) =>
+                  v === '' || v === null || v === undefined ? 0 : Number(v),
+              })}
+            />
+            {errors.paidAmount && (
+              <p className="text-xs text-rose-500">
+                {errors.paidAmount.message}
+              </p>
+            )}
+          </div>
+
+          {/* Paid Date */}
+          <div className="space-y-1.5 min-w-0">
+            <label className="text-xs font-semibold text-slate-700">
+              Paid Date
+            </label>
+            <Input
+              type="date"
+              disabled={isSubmitting}
+              className="w-full min-w-0"
+              {...register('paidDate')}
+            />
+            {errors.paidDate && (
+              <p className="text-xs text-rose-500">{errors.paidDate.message}</p>
             )}
           </div>
 
@@ -360,7 +430,7 @@ export function BillForm({ initialData, isEdit = false }: BillFormProps) {
             placeholder="Details of the bill expense or purpose..."
             disabled={isSubmitting}
             {...register('description')}
-            className="w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-2xs focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+            className="w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-soft focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
           />
           {errors.description && (
             <p className="text-xs text-rose-500">
@@ -379,7 +449,7 @@ export function BillForm({ initialData, isEdit = false }: BillFormProps) {
             placeholder="Additional notes for accounts or records..."
             disabled={isSubmitting}
             {...register('comments')}
-            className="w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-2xs focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+            className="w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-soft focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
           />
         </div>
 
@@ -387,7 +457,7 @@ export function BillForm({ initialData, isEdit = false }: BillFormProps) {
           <Button
             type="button"
             variant="outline"
-            onClick={() => router.push('/bills')}
+            onClick={() => router.push(backHref)}
             disabled={isSubmitting}
             className="w-full sm:w-auto"
           >
@@ -395,7 +465,7 @@ export function BillForm({ initialData, isEdit = false }: BillFormProps) {
           </Button>
           <Button
             type="submit"
-            className="bg-blue-600 hover:bg-blue-700 text-white font-medium w-full sm:w-auto"
+            className="bg-brand-600 hover:bg-brand-700 text-white font-medium w-full sm:w-auto"
             disabled={isSubmitting}
           >
             {isSubmitting ? (
@@ -454,7 +524,7 @@ export function BillForm({ initialData, isEdit = false }: BillFormProps) {
               </Button>
               <Button
                 type="submit"
-                className="bg-blue-600 hover:bg-blue-700 text-white"
+                className="bg-brand-600 hover:bg-brand-700 text-white"
                 disabled={creatingOffice}
               >
                 {creatingOffice ? (
@@ -513,7 +583,7 @@ export function BillForm({ initialData, isEdit = false }: BillFormProps) {
               </Button>
               <Button
                 type="submit"
-                className="bg-blue-600 hover:bg-blue-700 text-white"
+                className="bg-brand-600 hover:bg-brand-700 text-white"
                 disabled={creatingOrg}
               >
                 {creatingOrg ? (

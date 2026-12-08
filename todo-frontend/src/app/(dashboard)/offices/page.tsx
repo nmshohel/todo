@@ -143,14 +143,14 @@ export default function OfficesPage() {
         </div>
         <Button
           onClick={handleOpenCreate}
-          className="w-full sm:w-auto bg-blue-600 hover:bg-blue-700 text-white font-medium shadow-sm"
+          className="w-full sm:w-auto bg-brand-600 hover:bg-brand-700 text-white font-medium shadow-sm"
         >
           <Plus className="w-4 h-4 mr-1.5" />
           <span>New Office</span>
         </Button>
       </div>
 
-      <div className="flex items-center gap-3 bg-white p-3.5 rounded-xl border border-slate-200 shadow-2xs">
+      <div className="flex items-center gap-3 bg-white p-3.5 rounded-2xl border border-slate-200/80 shadow-soft">
         <div className="relative flex-1 w-full">
           <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
           <Input
@@ -163,8 +163,8 @@ export default function OfficesPage() {
       </div>
 
       {loading ? (
-        <div className="p-12 text-center bg-white rounded-xl border border-slate-200">
-          <Loader2 className="w-6 h-6 animate-spin mx-auto text-blue-600 mb-2" />
+        <div className="p-12 text-center bg-white rounded-2xl border border-slate-200/80">
+          <Loader2 className="w-6 h-6 animate-spin mx-auto text-brand-600 mb-2" />
           <p className="text-xs text-slate-500 font-medium">Loading offices...</p>
         </div>
       ) : filteredOffices.length === 0 ? (
@@ -184,7 +184,7 @@ export default function OfficesPage() {
             <Button
               onClick={handleOpenCreate}
               size="sm"
-              className="bg-blue-600 hover:bg-blue-700 text-white"
+              className="bg-brand-600 hover:bg-brand-700 text-white"
             >
               <Plus className="w-4 h-4 mr-1.5" />
               Add Office
@@ -192,17 +192,17 @@ export default function OfficesPage() {
           )}
         </div>
       ) : (
-        <div className="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-2xs divide-y divide-slate-100">
+        <div className="bg-white rounded-2xl border border-slate-200/80 overflow-hidden shadow-soft divide-y divide-slate-100">
           {filteredOffices.map((office) => (
             <div
               key={office._id}
               className="p-4 hover:bg-slate-50/80 transition-colors flex items-center justify-between gap-4"
             >
-              <div className="flex items-center space-x-3 min-w-0">
-                <div className="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
+              <div className="flex items-center space-x-3 min-w-0 flex-1">
+                <div className="w-8 h-8 rounded-lg bg-brand-50 text-brand-600 flex items-center justify-center shrink-0">
                   <Building2 className="w-4 h-4" />
                 </div>
-                <div>
+                <div className="min-w-0 flex-1">
                   <h3 className="text-sm font-semibold text-slate-800 truncate">
                     {office.name}
                   </h3>
@@ -217,7 +217,7 @@ export default function OfficesPage() {
                   variant="ghost"
                   size="sm"
                   onClick={() => handleOpenEdit(office)}
-                  className="h-8 w-8 p-0 text-slate-500 hover:text-blue-600"
+                  className="h-8 w-8 p-0 text-slate-500 hover:text-brand-600"
                 >
                   <Edit2 className="w-4 h-4" />
                 </Button>
@@ -283,7 +283,7 @@ export default function OfficesPage() {
               </Button>
               <Button
                 type="submit"
-                className="bg-blue-600 hover:bg-blue-700 text-white"
+                className="bg-brand-600 hover:bg-brand-700 text-white"
                 disabled={submitting}
               >
                 {submitting ? (

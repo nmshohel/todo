@@ -3,7 +3,12 @@ import { Bill, IBill, BillStatus } from './bill.model.js';
 import { Office } from '../office/office.model.js';
 import { Organization } from '../organization/organization.model.js';
 import { ApiError } from '../../utils/ApiError.js';
-import { CreateBillInput, UpdateBillInput, BillQueryInput } from './bill.validation.js';
+import {
+  CreateBillInput,
+  UpdateBillInput,
+  BillQueryInput,
+  BillLedgerQueryInput,
+} from './bill.validation.js';
 
 export const bdtToPaisa = (amount: number): number => Math.round(amount * 100);
 export const paisaToBdt = (paisa: number): number => paisa / 100;
@@ -45,11 +50,18 @@ export class BillService {
     // 1. Validate ownership of office and organization
     await this.verifyReferencesOwnership(userId, data.office, data.organization);
 
-    // 2. Resolve amount in paisa
+    // 2. Resolve amounts in paisa
     const amountPaisa =
       data.amountPaisa !== undefined
         ? data.amountPaisa
         : bdtToPaisa(data.amount!);
+
+    const paidAmountPaisa =
+      data.paidAmountPaisa !== undefined
+        ? data.paidAmountPaisa
+        : data.paidAmount !== undefined
+          ? bdtToPaisa(data.paidAmount)
+          : 0;
 
     const bill = await Bill.create({
       date: data.date,
@@ -57,16 +69,20 @@ export class BillService {
       userName: data.userName,
       description: data.description,
       amountPaisa,
+      paidAmountPaisa,
+      paidDate: data.paidDate ?? null,
       organization: data.organization,
       status: data.status || 'Note Not Given',
+      isArchived: false,
+      archivedAt: null,
       comments: data.comments || '',
       createdBy: userId,
     });
 
-    return (await bill.populate([
+    return bill.populate([
       { path: 'office', select: 'name' },
       { path: 'organization', select: 'name' },
-    ]));
+    ]);
   }
 
   public static async getBills(
@@ -81,6 +97,13 @@ export class BillService {
     const skip = (page - 1) * limit;
 
     const filter: any = { createdBy: userId };
+
+    // Default to non-archived bills unless explicitly querying archived or all
+    if (query.archived === 'true') {
+      filter.isArchived = true;
+    } else if (query.archived !== 'all') {
+      filter.isArchived = { $ne: true };
+    }
 
     if (query.status) {
       filter.status = query.status;
@@ -161,6 +184,22 @@ export class BillService {
     }
     delete updatePayload.amount;
 
+    if (data.paidAmountPaisa !== undefined) {
+      updatePayload.paidAmountPaisa = data.paidAmountPaisa;
+    } else if (data.paidAmount !== undefined) {
+      updatePayload.paidAmountPaisa = bdtToPaisa(data.paidAmount);
+    }
+    delete updatePayload.paidAmount;
+
+    if (data.paidDate === undefined) {
+      delete updatePayload.paidDate;
+    }
+
+    if (data.status && data.status !== 'Bill Paid') {
+      updatePayload.isArchived = false;
+      updatePayload.archivedAt = null;
+    }
+
     const bill = await Bill.findOneAndUpdate(
       { _id: billId, createdBy: userId },
       { $set: updatePayload },
@@ -181,9 +220,15 @@ export class BillService {
     billId: string,
     status: BillStatus
   ): Promise<IBill> {
+    const updateFields: Record<string, unknown> = { status };
+    if (status !== 'Bill Paid') {
+      updateFields.isArchived = false;
+      updateFields.archivedAt = null;
+    }
+
     const bill = await Bill.findOneAndUpdate(
       { _id: billId, createdBy: userId },
-      { $set: { status } },
+      { $set: updateFields },
       { returnDocument: 'after', runValidators: true }
     )
       .populate('office', 'name')
@@ -194,6 +239,161 @@ export class BillService {
     }
 
     return bill;
+  }
+
+  public static async archiveBill(
+    userId: string,
+    billId: string
+  ): Promise<IBill> {
+    const bill = await Bill.findOne({ _id: billId, createdBy: userId });
+
+    if (!bill) {
+      throw new ApiError(404, 'Bill not found');
+    }
+
+    if (bill.status !== 'Bill Paid') {
+      throw new ApiError(
+        400,
+        'Only bills with status "Bill Paid" can be archived'
+      );
+    }
+
+    bill.isArchived = true;
+    bill.archivedAt = new Date();
+    await bill.save();
+
+    return bill.populate([
+      { path: 'office', select: 'name' },
+      { path: 'organization', select: 'name' },
+    ]);
+  }
+
+  public static async unarchiveBill(
+    userId: string,
+    billId: string
+  ): Promise<IBill> {
+    const bill = await Bill.findOneAndUpdate(
+      { _id: billId, createdBy: userId },
+      { $set: { isArchived: false, archivedAt: null } },
+      { returnDocument: 'after', runValidators: true }
+    )
+      .populate('office', 'name')
+      .populate('organization', 'name');
+
+    if (!bill) {
+      throw new ApiError(404, 'Bill not found');
+    }
+
+    return bill;
+  }
+
+  public static async getOrganizationLedger(
+    userId: string,
+    query: BillLedgerQueryInput
+  ) {
+    const org = await Organization.findOne({
+      _id: query.organization,
+      createdBy: userId,
+    }).select('_id name');
+
+    if (!org) {
+      throw new ApiError(
+        404,
+        'Selected Organization was not found or does not belong to your account'
+      );
+    }
+
+    if (query.office) {
+      await this.verifyReferencesOwnership(userId, query.office, undefined);
+    }
+
+    const filter: any = {
+      createdBy: userId,
+      organization: query.organization,
+    };
+
+    if (query.archived === 'true') {
+      filter.isArchived = true;
+    } else if (query.archived === 'false') {
+      filter.isArchived = { $ne: true };
+    }
+
+    if (query.office) {
+      filter.office = query.office;
+    }
+
+    if (query.startDate || query.endDate) {
+      filter.date = {};
+      if (query.startDate) {
+        filter.date.$gte = new Date(query.startDate);
+      }
+      if (query.endDate) {
+        const end = new Date(query.endDate);
+        end.setHours(23, 59, 59, 999);
+        filter.date.$lte = end;
+      }
+    }
+
+    if (query.search) {
+      const searchRegex = new RegExp(query.search, 'i');
+      filter.$or = [{ userName: searchRegex }, { description: searchRegex }];
+    }
+
+    const bills = await Bill.find(filter)
+      .sort({ date: -1, createdAt: -1 })
+      .populate('office', 'name')
+      .populate('organization', 'name');
+
+    let totalBillAmountPaisa = 0;
+    let totalPaidAmountPaisa = 0;
+    let totalDueAmountPaisa = 0;
+
+    const entries = bills.map((bill) => {
+      const amountPaisa = bill.amountPaisa || 0;
+      const paidAmountPaisa = bill.paidAmountPaisa || 0;
+      const dueAmountPaisa = amountPaisa - paidAmountPaisa;
+
+      totalBillAmountPaisa += amountPaisa;
+      totalPaidAmountPaisa += paidAmountPaisa;
+      totalDueAmountPaisa += dueAmountPaisa;
+
+      return {
+        _id: bill._id,
+        date: bill.date,
+        userName: bill.userName,
+        office: bill.office,
+        organization: bill.organization,
+        description: bill.description,
+        amountPaisa,
+        paidAmountPaisa,
+        dueAmountPaisa,
+        paidDate: bill.paidDate ?? null,
+        status: bill.status,
+        isArchived: Boolean(bill.isArchived),
+        archivedAt: bill.archivedAt ?? null,
+        comments: bill.comments || '',
+        createdBy: bill.createdBy,
+        createdAt: bill.createdAt,
+        updatedAt: bill.updatedAt,
+      };
+    });
+
+    return {
+      organization: {
+        _id: org._id,
+        name: org.name,
+      },
+      entries,
+      summary: {
+        totalBills: entries.length,
+        totalBillAmountPaisa,
+        totalBillAmountBDT: paisaToBdt(totalBillAmountPaisa),
+        totalPaidAmountPaisa,
+        totalPaidAmountBDT: paisaToBdt(totalPaidAmountPaisa),
+        totalDueAmountPaisa,
+        totalDueAmountBDT: paisaToBdt(totalDueAmountPaisa),
+      },
+    };
   }
 
   public static async deleteBill(
@@ -229,7 +429,10 @@ export class BillService {
     let paidAmountPaisa = 0;
     let unpaidAmountPaisa = 0;
 
-    const statusBreakdown: Record<string, { count: number; amountPaisa: number; amountBDT: number }> = {
+    const statusBreakdown: Record<
+      string,
+      { count: number; amountPaisa: number; amountBDT: number }
+    > = {
       'Note Not Given': { count: 0, amountPaisa: 0, amountBDT: 0 },
       'Note Initiate': { count: 0, amountPaisa: 0, amountBDT: 0 },
       'Bill Submit To Accounts': { count: 0, amountPaisa: 0, amountBDT: 0 },
@@ -267,4 +470,3 @@ export class BillService {
     };
   }
 }
-

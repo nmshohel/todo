@@ -38,7 +38,7 @@ export class DashboardService {
     // 2. Fetch Bill statistics & Recent Bills
     const [billStats, recentBills] = await Promise.all([
       BillService.getBillStats(userId),
-      Bill.find({ createdBy: userObjectId })
+      Bill.find({ createdBy: userObjectId, isArchived: { $ne: true } })
         .sort({ date: -1, createdAt: -1 })
         .limit(5)
         .populate('office', 'name')

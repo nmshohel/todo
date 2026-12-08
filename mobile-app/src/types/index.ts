@@ -49,21 +49,58 @@ export interface Bill {
   userName: string;
   description: string;
   amountPaisa: number;
+  paidAmountPaisa?: number;
+  paidDate?: string | null;
   organization: Organization;
   status: BillStatus;
+  isArchived?: boolean;
+  archivedAt?: string | null;
   comments?: string;
   createdBy: string;
   createdAt: string;
   updatedAt: string;
 }
 
+export interface LedgerEntry extends Bill {
+  paidAmountPaisa: number;
+  dueAmountPaisa: number;
+  isArchived: boolean;
+}
+
+export interface LedgerSummary {
+  totalBills: number;
+  totalBillAmountPaisa: number;
+  totalBillAmountBDT: number;
+  totalPaidAmountPaisa: number;
+  totalPaidAmountBDT: number;
+  totalDueAmountPaisa: number;
+  totalDueAmountBDT: number;
+}
+
+export interface OrganizationLedgerResponse {
+  organization: {
+    _id: string;
+    name: string;
+  };
+  entries: LedgerEntry[];
+  summary: LedgerSummary;
+}
+
 export interface BillQueryParams {
   status?: BillStatus;
   office?: string;
   organization?: string;
+  archived?: 'true' | 'false' | 'all';
   search?: string;
   page?: number;
   limit?: number;
+}
+
+export interface LedgerQueryParams {
+  organization: string;
+  office?: string;
+  search?: string;
+  archived?: 'true' | 'false' | 'all';
 }
 
 export interface TodoQueryParams {
@@ -73,16 +110,11 @@ export interface TodoQueryParams {
   limit?: number;
 }
 
-export interface PaginatedResult<T> {
-  data: T[];
-  pagination: {
-    page: number;
-    limit: number;
-    total: number;
-    totalPages: number;
-    hasNextPage: boolean;
-    hasPrevPage: boolean;
-  };
+export interface PaginationMeta {
+  page: number;
+  limit: number;
+  total: number;
+  totalPages: number;
 }
 
 export interface StatusBreakdownItem {
@@ -112,6 +144,6 @@ export interface ApiResponse<T = unknown> {
   success: boolean;
   message: string;
   data?: T;
+  meta?: PaginationMeta;
   errors?: Array<{ field?: string; message: string }>;
 }
-

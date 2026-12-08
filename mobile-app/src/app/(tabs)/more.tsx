@@ -12,6 +12,8 @@ import { useRouter } from 'expo-router';
 import {
   Building2,
   Briefcase,
+  Archive,
+  BookOpen,
   ChevronRight,
   LogOut,
   User,
@@ -59,6 +61,46 @@ export default function MoreScreen() {
               {user?.email || 'user@example.com'}
             </Text>
           </View>
+        </View>
+
+        {/* Bills & Reports Group */}
+        <Text style={styles.groupLabel}>Bills &amp; Reports</Text>
+        <View style={styles.menuGroup}>
+          <TouchableOpacity
+            style={styles.menuItem}
+            onPress={() => router.push('/archive-bills')}
+            activeOpacity={0.7}
+          >
+            <View style={[styles.menuIconBox, { backgroundColor: '#fffbeb' }]}>
+              <Archive size={18} color="#b45309" />
+            </View>
+            <View style={styles.menuTextWrap}>
+              <Text style={styles.menuTitle}>Archive Bills</Text>
+              <Text style={styles.menuSubtitle}>
+                View archived paid bills and restore if needed
+              </Text>
+            </View>
+            <ChevronRight size={18} color="#94a3b8" />
+          </TouchableOpacity>
+
+          <View style={styles.divider} />
+
+          <TouchableOpacity
+            style={styles.menuItem}
+            onPress={() => router.push('/ledger')}
+            activeOpacity={0.7}
+          >
+            <View style={[styles.menuIconBox, { backgroundColor: '#eff6ff' }]}>
+              <BookOpen size={18} color="#2563eb" />
+            </View>
+            <View style={styles.menuTextWrap}>
+              <Text style={styles.menuTitle}>Organization Ledger</Text>
+              <Text style={styles.menuSubtitle}>
+                Organization-wise bills, paid amounts, dues &amp; paid dates
+              </Text>
+            </View>
+            <ChevronRight size={18} color="#94a3b8" />
+          </TouchableOpacity>
         </View>
 
         {/* Master Options Group */}
@@ -124,7 +166,7 @@ export default function MoreScreen() {
             </View>
             <View style={styles.menuTextWrap}>
               <Text style={styles.menuTitle}>App Version</Text>
-              <Text style={styles.menuSubtitle}>1.0.0 (Expo React Native)</Text>
+              <Text style={styles.menuSubtitle}>1.1.0 (Expo React Native)</Text>
             </View>
           </View>
         </View>

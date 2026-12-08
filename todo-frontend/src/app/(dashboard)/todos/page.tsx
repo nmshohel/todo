@@ -194,7 +194,7 @@ export default function TodosPage() {
         </div>
         <Button
           onClick={handleOpenCreate}
-          className="w-full sm:w-auto bg-blue-600 hover:bg-blue-700 text-white font-medium shadow-sm"
+          className="w-full sm:w-auto bg-brand-600 hover:bg-brand-700 text-white font-medium shadow-sm"
         >
           <Plus className="w-4 h-4 mr-1.5" />
           <span>New Todo</span>
@@ -202,7 +202,7 @@ export default function TodosPage() {
       </div>
 
       {/* Filters & Search */}
-      <div className="flex flex-col sm:flex-row items-center gap-3 bg-white p-3.5 rounded-xl border border-slate-200 shadow-2xs">
+      <div className="flex flex-col sm:flex-row items-center gap-3 bg-white p-3.5 rounded-2xl border border-slate-200/80 shadow-soft">
         <div className="relative flex-1 w-full">
           <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
           <Input
@@ -219,7 +219,7 @@ export default function TodosPage() {
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="h-9 px-3 rounded-md border border-input bg-transparent text-sm focus:outline-none focus:ring-1 focus:ring-ring text-slate-700"
+            className="flex-1 sm:flex-none w-full sm:w-auto h-9 px-3 rounded-md border border-input bg-white text-sm focus:outline-none focus:ring-1 focus:ring-ring text-slate-700"
           >
             <option value="ALL">All Statuses</option>
             <option value="Pending">Pending</option>
@@ -231,8 +231,8 @@ export default function TodosPage() {
 
       {/* Todo List / Table */}
       {loading ? (
-        <div className="p-12 text-center bg-white rounded-xl border border-slate-200">
-          <Loader2 className="w-6 h-6 animate-spin mx-auto text-blue-600 mb-2" />
+        <div className="p-12 text-center bg-white rounded-2xl border border-slate-200/80">
+          <Loader2 className="w-6 h-6 animate-spin mx-auto text-brand-600 mb-2" />
           <p className="text-xs text-slate-500 font-medium">Loading your todos...</p>
         </div>
       ) : todos.length === 0 ? (
@@ -252,7 +252,7 @@ export default function TodosPage() {
             <Button
               onClick={handleOpenCreate}
               size="sm"
-              className="bg-blue-600 hover:bg-blue-700 text-white"
+              className="bg-brand-600 hover:bg-brand-700 text-white"
             >
               <Plus className="w-4 h-4 mr-1.5" />
               Create Todo
@@ -260,7 +260,7 @@ export default function TodosPage() {
           )}
         </div>
       ) : (
-        <div className="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-2xs divide-y divide-slate-100">
+        <div className="bg-white rounded-2xl border border-slate-200/80 overflow-hidden shadow-soft divide-y divide-slate-100">
           {todos.map((todo) => (
             <div
               key={todo._id}
@@ -313,7 +313,7 @@ export default function TodosPage() {
                   variant="ghost"
                   size="sm"
                   onClick={() => handleOpenEdit(todo)}
-                  className="h-8 w-8 p-0 text-slate-500 hover:text-blue-600"
+                  className="h-8 w-8 p-0 text-slate-500 hover:text-brand-600"
                 >
                   <Edit2 className="w-4 h-4" />
                 </Button>
@@ -369,7 +369,7 @@ export default function TodosPage() {
                 value={formDescription}
                 onChange={(e) => setFormDescription(e.target.value)}
                 disabled={submitting}
-                className="w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-2xs focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                className="w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-soft focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
               />
             </div>
 
@@ -400,7 +400,7 @@ export default function TodosPage() {
               </Button>
               <Button
                 type="submit"
-                className="bg-blue-600 hover:bg-blue-700 text-white"
+                className="bg-brand-600 hover:bg-brand-700 text-white"
                 disabled={submitting}
               >
                 {submitting ? (

@@ -3,23 +3,17 @@ import { cva, type VariantProps } from 'class-variance-authority';
 import { cn } from '@/lib/utils';
 
 const badgeVariants = cva(
-  'inline-flex items-center rounded-md border px-2.5 py-0.5 text-xs font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2',
+  'inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ring-1 ring-inset transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 whitespace-nowrap',
   {
     variants: {
       variant: {
-        default:
-          'border-transparent bg-primary text-primary-foreground shadow hover:bg-primary/80',
-        secondary:
-          'border-transparent bg-secondary text-secondary-foreground hover:bg-secondary/80',
-        destructive:
-          'border-transparent bg-destructive text-destructive-foreground shadow hover:bg-destructive/80',
-        outline: 'text-foreground',
-        success:
-          'border-transparent bg-emerald-500 text-white shadow hover:bg-emerald-600',
-        warning:
-          'border-transparent bg-amber-500 text-white shadow hover:bg-amber-600',
-        info:
-          'border-transparent bg-blue-500 text-white shadow hover:bg-blue-600',
+        default: 'bg-brand-50 text-brand-700 ring-brand-600/20',
+        secondary: 'bg-slate-100 text-slate-700 ring-slate-500/15',
+        destructive: 'bg-rose-50 text-rose-700 ring-rose-600/20',
+        outline: 'bg-white text-slate-700 ring-slate-200',
+        success: 'bg-emerald-50 text-emerald-700 ring-emerald-600/20',
+        warning: 'bg-amber-50 text-amber-800 ring-amber-600/25',
+        info: 'bg-sky-50 text-sky-700 ring-sky-600/20',
       },
     },
     defaultVariants: {

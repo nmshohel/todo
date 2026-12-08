@@ -44,8 +44,8 @@ export default function BillDetailPage() {
 
   if (loading) {
     return (
-      <div className="p-12 text-center bg-white rounded-xl border border-slate-200">
-        <Loader2 className="w-8 h-8 animate-spin mx-auto text-blue-600 mb-2" />
+      <div className="p-12 text-center bg-white rounded-2xl border border-slate-200/80">
+        <Loader2 className="w-8 h-8 animate-spin mx-auto text-brand-600 mb-2" />
         <p className="text-xs text-slate-500 font-medium">Loading bill details...</p>
       </div>
     );
@@ -53,7 +53,7 @@ export default function BillDetailPage() {
 
   if (error || !bill) {
     return (
-      <div className="p-12 text-center bg-white rounded-xl border border-slate-200 space-y-3">
+      <div className="p-12 text-center bg-white rounded-2xl border border-slate-200/80 space-y-3">
         <div className="w-12 h-12 rounded-full bg-rose-50 text-rose-600 flex items-center justify-center mx-auto">
           <AlertCircle className="w-6 h-6" />
         </div>
@@ -66,7 +66,7 @@ export default function BillDetailPage() {
         <Button
           onClick={() => router.push('/bills')}
           size="sm"
-          className="bg-blue-600 hover:bg-blue-700 text-white"
+          className="bg-brand-600 hover:bg-brand-700 text-white"
         >
           Return to Bills
         </Button>

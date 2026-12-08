@@ -21,6 +21,7 @@ import {
   Plus,
   Search,
   Briefcase,
+  BookOpen,
   Edit2,
   Trash2,
   X,
@@ -221,6 +222,17 @@ export default function OrganizationsScreen() {
               </View>
 
               <View style={styles.actionsRow}>
+                <TouchableOpacity
+                  style={styles.actionBtn}
+                  onPress={() =>
+                    router.push({
+                      pathname: '/ledger',
+                      params: { organization: item._id },
+                    })
+                  }
+                >
+                  <BookOpen size={15} color="#2563eb" />
+                </TouchableOpacity>
                 <TouchableOpacity
                   style={styles.actionBtn}
                   onPress={() => handleOpenEdit(item)}

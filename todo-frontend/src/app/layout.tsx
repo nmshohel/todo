@@ -32,7 +32,12 @@ export default function RootLayout({
       >
         <AuthProvider>
           {children}
-          <Toaster position="top-right" richColors closeButton />
+          <Toaster
+            position="top-right"
+            richColors
+            closeButton
+            toastOptions={{ className: 'font-sans rounded-xl shadow-elevated' }}
+          />
         </AuthProvider>
       </body>
     </html>

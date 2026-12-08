@@ -1,9 +1,11 @@
 'use client';
 
 import React, { useState, useEffect, useCallback } from 'react';
+import Link from 'next/link';
 import {
   Plus,
   Briefcase,
+  BookOpen,
   Edit2,
   Trash2,
   AlertCircle,
@@ -147,14 +149,14 @@ export default function OrganizationsPage() {
         </div>
         <Button
           onClick={handleOpenCreate}
-          className="w-full sm:w-auto bg-blue-600 hover:bg-blue-700 text-white font-medium shadow-sm"
+          className="w-full sm:w-auto bg-brand-600 hover:bg-brand-700 text-white font-medium shadow-sm"
         >
           <Plus className="w-4 h-4 mr-1.5" />
           <span>New Organization</span>
         </Button>
       </div>
 
-      <div className="flex items-center gap-3 bg-white p-3.5 rounded-xl border border-slate-200 shadow-2xs">
+      <div className="flex items-center gap-3 bg-white p-3.5 rounded-2xl border border-slate-200/80 shadow-soft">
         <div className="relative flex-1 w-full">
           <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
           <Input
@@ -167,8 +169,8 @@ export default function OrganizationsPage() {
       </div>
 
       {loading ? (
-        <div className="p-12 text-center bg-white rounded-xl border border-slate-200">
-          <Loader2 className="w-6 h-6 animate-spin mx-auto text-blue-600 mb-2" />
+        <div className="p-12 text-center bg-white rounded-2xl border border-slate-200/80">
+          <Loader2 className="w-6 h-6 animate-spin mx-auto text-brand-600 mb-2" />
           <p className="text-xs text-slate-500 font-medium">
             Loading organizations...
           </p>
@@ -192,7 +194,7 @@ export default function OrganizationsPage() {
             <Button
               onClick={handleOpenCreate}
               size="sm"
-              className="bg-blue-600 hover:bg-blue-700 text-white"
+              className="bg-brand-600 hover:bg-brand-700 text-white"
             >
               <Plus className="w-4 h-4 mr-1.5" />
               Add Organization
@@ -200,17 +202,17 @@ export default function OrganizationsPage() {
           )}
         </div>
       ) : (
-        <div className="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-2xs divide-y divide-slate-100">
+        <div className="bg-white rounded-2xl border border-slate-200/80 overflow-hidden shadow-soft divide-y divide-slate-100">
           {filteredOrgs.map((org) => (
             <div
               key={org._id}
               className="p-4 hover:bg-slate-50/80 transition-colors flex items-center justify-between gap-4"
             >
-              <div className="flex items-center space-x-3 min-w-0">
+              <div className="flex items-center space-x-3 min-w-0 flex-1">
                 <div className="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
                   <Briefcase className="w-4 h-4" />
                 </div>
-                <div>
+                <div className="min-w-0 flex-1">
                   <h3 className="text-sm font-semibold text-slate-800 truncate">
                     {org.name}
                   </h3>
@@ -221,11 +223,21 @@ export default function OrganizationsPage() {
               </div>
 
               <div className="flex items-center space-x-1 shrink-0">
+                <Link href={`/ledger?organization=${org._id}`}>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="h-8 px-2.5 text-xs text-brand-700 border-brand-200 hover:bg-brand-50"
+                  >
+                    <BookOpen className="w-3.5 h-3.5 sm:mr-1.5" />
+                    <span className="hidden sm:inline">Ledger</span>
+                  </Button>
+                </Link>
                 <Button
                   variant="ghost"
                   size="sm"
                   onClick={() => handleOpenEdit(org)}
-                  className="h-8 w-8 p-0 text-slate-500 hover:text-blue-600"
+                  className="h-8 w-8 p-0 text-slate-500 hover:text-brand-600"
                 >
                   <Edit2 className="w-4 h-4" />
                 </Button>
@@ -291,7 +303,7 @@ export default function OrganizationsPage() {
               </Button>
               <Button
                 type="submit"
-                className="bg-blue-600 hover:bg-blue-700 text-white"
+                className="bg-brand-600 hover:bg-brand-700 text-white"
                 disabled={submitting}
               >
                 {submitting ? (

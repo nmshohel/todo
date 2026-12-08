@@ -106,7 +106,8 @@ async function runBillTests() {
     }
     const billId = validBillRes.body.data._id;
 
-    // Test 3: Create a second bill marked as 'Bill Paid'
+    // Test 3: Create a second bill marked as 'Bill Paid' with paidAmount & paidDate
+    const paidDateIso = '2026-12-01T00:00:00.000Z';
     const paidBillRes = await request(app)
       .post('/api/v1/bills')
       .set('Cookie', [cookieA!])
@@ -116,10 +117,104 @@ async function runBillTests() {
         userName: 'Karim Uddin',
         description: 'Office stationery bill',
         amount: 1000.0, // 100000 Paisa
+        paidAmount: 750.25, // 75025 Paisa (249.75 due)
+        paidDate: paidDateIso,
         organization: orgAId,
         status: 'Bill Paid',
       });
     const paidBillId = paidBillRes.body.data._id;
+
+    if (
+      paidBillRes.status !== 201 ||
+      paidBillRes.body.data.paidAmountPaisa !== 75025 ||
+      !paidBillRes.body.data.paidDate
+    ) {
+      throw new Error(
+        `Paid bill fields creation failed: ${JSON.stringify(paidBillRes.body)}`
+      );
+    }
+    console.log('✅ Bill created with paidAmountPaisa (75025) and paidDate');
+
+    // Test 3b: Archiving non-'Bill Paid' bill must be rejected (400)
+    const archiveUnpaidRes = await request(app)
+      .patch(`/api/v1/bills/${billId}/archive`)
+      .set('Cookie', [cookieA!]);
+
+    if (archiveUnpaidRes.status !== 400) {
+      throw new Error(
+        `Expected 400 when archiving unpaid bill, got ${archiveUnpaidRes.status}`
+      );
+    }
+    console.log('✅ Rejected archiving non-"Bill Paid" bill (400)');
+
+    // Test 3c: Archiving 'Bill Paid' bill must succeed and hide it from default /bills list
+    const archivePaidRes = await request(app)
+      .patch(`/api/v1/bills/${paidBillId}/archive`)
+      .set('Cookie', [cookieA!]);
+
+    if (
+      archivePaidRes.status !== 200 ||
+      archivePaidRes.body.data.isArchived !== true
+    ) {
+      throw new Error(
+        `Archiving paid bill failed: ${JSON.stringify(archivePaidRes.body)}`
+      );
+    }
+
+    const activeBillsRes = await request(app)
+      .get('/api/v1/bills')
+      .set('Cookie', [cookieA!]);
+    const archivedBillsRes = await request(app)
+      .get('/api/v1/bills?archived=true')
+      .set('Cookie', [cookieA!]);
+
+    if (
+      activeBillsRes.body.data.some((b: any) => b._id === paidBillId) ||
+      !archivedBillsRes.body.data.some((b: any) => b._id === paidBillId)
+    ) {
+      throw new Error(
+        'Archived bill visibility check failed (should be hidden from active bills and shown in archived bills)'
+      );
+    }
+    console.log(
+      '✅ Archived "Bill Paid" bill is hidden from active Bills and visible in Archive Bills'
+    );
+
+    // Test 3d: Verify Organization Ledger includes both active & archived bills with accurate Due calculation
+    const ledgerRes = await request(app)
+      .get(`/api/v1/bills/ledger?organization=${orgAId}`)
+      .set('Cookie', [cookieA!]);
+
+    const ledgerData = ledgerRes.body.data;
+    if (
+      ledgerRes.status !== 200 ||
+      ledgerData.organization.name !== 'Organization A' ||
+      ledgerData.summary.totalBills !== 2 ||
+      ledgerData.summary.totalBillAmountBDT !== 3500.5 ||
+      ledgerData.summary.totalPaidAmountBDT !== 750.25 ||
+      ledgerData.summary.totalDueAmountBDT !== 2750.25
+    ) {
+      throw new Error(
+        `Organization ledger check failed: ${JSON.stringify(ledgerRes.body)}`
+      );
+    }
+    console.log(
+      '✅ Organization Ledger returned accurate entries, paid amounts, dues, and totals'
+    );
+
+    // Test 3e: Unarchive restores bill back to active list
+    const unarchiveRes = await request(app)
+      .patch(`/api/v1/bills/${paidBillId}/unarchive`)
+      .set('Cookie', [cookieA!]);
+    if (
+      unarchiveRes.status !== 200 ||
+      unarchiveRes.body.data.isArchived !== false
+    ) {
+      throw new Error(
+        `Unarchive failed: ${JSON.stringify(unarchiveRes.body)}`
+      );
+    }
+    console.log('✅ Unarchive restored bill back to active list');
 
     // Test 4: User A creates a Todo
     await request(app)

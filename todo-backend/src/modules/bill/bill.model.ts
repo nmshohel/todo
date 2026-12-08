@@ -12,8 +12,12 @@ export interface IBill extends Document {
   userName: string;
   description: string;
   amountPaisa: number;
+  paidAmountPaisa: number;
+  paidDate?: Date | null;
   organization: Types.ObjectId;
   status: BillStatus;
+  isArchived: boolean;
+  archivedAt?: Date | null;
   comments?: string;
   createdBy: Types.ObjectId;
   createdAt: Date;
@@ -50,6 +54,19 @@ const billSchema = new Schema<IBill>(
         message: 'amountPaisa must be an integer',
       },
     },
+    paidAmountPaisa: {
+      type: Number,
+      default: 0,
+      min: [0, 'Paid amount must be non-negative'],
+      validate: {
+        validator: Number.isInteger,
+        message: 'paidAmountPaisa must be an integer',
+      },
+    },
+    paidDate: {
+      type: Date,
+      default: null,
+    },
     organization: {
       type: Schema.Types.ObjectId,
       ref: 'Organization',
@@ -62,6 +79,15 @@ const billSchema = new Schema<IBill>(
         message: '{VALUE} is not a valid bill status',
       },
       default: 'Note Not Given',
+    },
+    isArchived: {
+      type: Boolean,
+      default: false,
+      index: true,
+    },
+    archivedAt: {
+      type: Date,
+      default: null,
     },
     comments: {
       type: String,
@@ -84,6 +110,8 @@ const billSchema = new Schema<IBill>(
 billSchema.index({ createdBy: 1, date: -1 });
 billSchema.index({ createdBy: 1, status: 1, date: -1 });
 billSchema.index({ createdBy: 1, office: 1, date: -1 });
+billSchema.index({ createdBy: 1, isArchived: 1, date: -1 });
+billSchema.index({ createdBy: 1, organization: 1, date: -1 });
 
 export const Bill = model<IBill>('Bill', billSchema);
 
