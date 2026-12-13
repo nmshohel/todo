@@ -90,6 +90,10 @@ export function BillForm({ initialData, isEdit = false }: BillFormProps) {
     },
   });
 
+  // Options load after mount, so the selects are controlled to keep the
+  // saved value selected once its <option> appears.
+  const watchedOffice = watch('office');
+  const watchedOrganization = watch('organization');
   const watchedAmount = watch('amount');
   const watchedPaidAmount = watch('paidAmount');
   const calculatedDuePaisa =
@@ -277,6 +281,7 @@ export function BillForm({ initialData, isEdit = false }: BillFormProps) {
             <select
               disabled={isSubmitting || loadingOptions}
               {...register('office')}
+              value={watchedOffice}
               className="w-full h-9 px-3 rounded-md border border-input bg-transparent text-sm focus:outline-none focus:ring-1 focus:ring-ring text-slate-800"
             >
               <option value="">-- Select Office --</option>
@@ -315,6 +320,7 @@ export function BillForm({ initialData, isEdit = false }: BillFormProps) {
             <select
               disabled={isSubmitting || loadingOptions}
               {...register('organization')}
+              value={watchedOrganization}
               className="w-full h-9 px-3 rounded-md border border-input bg-transparent text-sm focus:outline-none focus:ring-1 focus:ring-ring text-slate-800"
             >
               <option value="">-- Select Organization --</option>
